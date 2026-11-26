@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moi — parcours mobile</title>
+  <!-- Le vrai style de l'application, puis les seules pièces neuves. -->
+  <link rel="stylesheet" href="app-styles.css">
+  <link rel="stylesheet" href="app-mobile.css">
+  <script src="app-mobile-shell.js"></script>
+</head>
+<body data-tab="me">
+  <!-- Coquille de src/web/templates/app-layout.html ; l'en-tête et la barre
+       mobiles sont posés dans .menu-zone par app-mobile-shell.js. -->
+  <div class="app-layout">
+    <div class="sidebar"></div>
+    <div class="main-area">
+      <div class="menu-zone"></div>
+      <div class="page-content">
+        <div class="home-grid" id="app-content">
+<div class="mb-page">
+  <!-- I6-M1 : la page de l'onglet « Moi » (I6-B2). Trois entrées : créer une
+       équipe, changer d'espace, se déconnecter. Pas d'administration : elle
+       reste sur ordinateur. Le 👤 de l'en-tête disparaît (I6-B3). -->
+
+  <div class="mb-card mb-me-identity">
+    <div class="mb-me-avatar">Y</div>
+    <div class="mb-row-main">
+      <div class="h3-gras">Yann</div>
+      <div class="mb-row-sub">Coach · Tribu Celtique</div>
+    </div>
+  </div>
+
+  <div class="mb-section-title">Mes équipes</div>
+  <div class="mb-card">
+    <a class="mb-row mb-row--link" href="#">
+      <div class="mb-row-icon">➕</div>
+      <div class="mb-row-main">
+        <div class="mb-row-title">Créer une équipe</div>
+        <div class="mb-row-sub">Choisir un roster et recruter ses joueurs</div>
+      </div>
+      <span class="mb-row-chevron">›</span>
+    </a>
+  </div>
+
+  <!-- La liste du tiroir des espaces (widget `spaces-sidebar` de `spaces`),
+       en lignes : l'espace courant est marqué, les autres y mènent. -->
+  <div class="mb-section-title">Mes espaces</div>
+  <div class="mb-card">
+    <div class="mb-row mb-row--current">
+      <div class="mb-row-icon mb-me-space-logo">TC</div>
+      <div class="mb-row-main">
+        <div class="mb-row-title">Tribu Celtique</div>
+        <div class="mb-row-sub">Espace courant</div>
+      </div>
+      <span class="mb-me-check">✓</span>
+    </div>
+    <a class="mb-row mb-row--link" href="#">
+      <div class="mb-row-icon mb-me-space-logo">LC</div>
+      <div class="mb-row-main">
+        <div class="mb-row-title">Ligue de Condate</div>
+      </div>
+      <span class="mb-row-chevron">›</span>
+    </a>
+    <a class="mb-row mb-row--link" href="#">
+      <div class="mb-row-icon">🔍</div>
+      <div class="mb-row-main">
+        <div class="mb-row-title">Rechercher une ligue</div>
+      </div>
+      <span class="mb-row-chevron">›</span>
+    </a>
+    <a class="mb-row mb-row--link" href="#">
+      <div class="mb-row-icon">＋</div>
+      <div class="mb-row-main">
+        <div class="mb-row-title">Créer une ligue</div>
+      </div>
+      <span class="mb-row-chevron">›</span>
+    </a>
+  </div>
+
+  <a class="btn btn-outline mb-me-logout" href="#">Se déconnecter</a>
+</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

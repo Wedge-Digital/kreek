@@ -10,7 +10,7 @@
 (function () {
   var TABS = [
     ['home', '🏠', 'Accueil', 2],
-    ['teams', '🔍', 'Équipes', 0],
+    ['teams', '🛡️', 'Équipes', 0],
     ['matches', '🏈', 'Matchs', 1],
     ['league', '🏆', 'Ligue', 0],
     ['me', '👤', 'Moi', 0],
