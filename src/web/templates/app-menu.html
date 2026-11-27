@@ -94,22 +94,31 @@
     <span class="mobile-header-space-name">{{ space_name.as_deref().unwrap_or("Kreek") }}</span>
     <span class="mobile-header-space-chevron">▼</span>
   </div>
-  <div class="mobile-header-actions">
-    <a class="mobile-header-btn" href="{{ app_routes.auth.logout() }}">👤</a>
-  </div>
+  {# Carte 682 — plus de 👤 : la déconnexion est dans la page « Moi ». #}
 </div>
 
 <!-- ══ Mobile tab bar ══ -->
+{# Carte 682 — Accueil · Équipes · Matchs · Ligue · Moi, dans cet ordre. La
+   création d'une équipe et la déconnexion sont dans « Moi ». #}
 {% if let Some(sid) = space_id %}
 <div class="mobile-tabbar">
-  <div class="mobile-tab{% if self.competitions_active() %} active{% endif %}"
-       hx-get="{{ app_routes.competitions.all_competitions(sid) }}"
+  <div class="mobile-tab{% if self.home_active() %} active{% endif %}"
+       hx-get="{{ app_routes.news.space_home(sid) }}"
        hx-target="#app-content"
        hx-select="#app-content"
        hx-swap="outerHTML"
        hx-push-url="true">
-    <span class="mobile-tab-icon">🏆</span>
-    <span class="mobile-tab-label">Compétitions</span>
+    <span class="mobile-tab-icon">🏠</span>
+    <span class="mobile-tab-label">Accueil</span>
+  </div>
+  <div class="mobile-tab{% if self.my_teams_active() %} active{% endif %}"
+       hx-get="{{ app_routes.team_creation.my_teams(sid) }}"
+       hx-target="#app-content"
+       hx-select="#app-content"
+       hx-swap="outerHTML"
+       hx-push-url="true">
+    <span class="mobile-tab-icon">🛡️</span>
+    <span class="mobile-tab-label">Équipes</span>
   </div>
   {# « Mes matchs » (carte 677) : toujours visible. La règle du hors
      calendrier ne masque plus l'onglet, mais le bouton « Nouveau match » de la
@@ -123,29 +132,23 @@
     <span class="mobile-tab-icon">🏈</span>
     <span class="mobile-tab-label">Matchs</span>
   </div>
-  <div class="mobile-tab{% if self.create_team_active() %} active{% endif %}"
-       hx-get="{{ app_routes.team_creation.draft_team(sid) }}"
+  <div class="mobile-tab{% if self.competitions_active() %} active{% endif %}"
+       hx-get="{{ app_routes.competitions.all_competitions(sid) }}"
        hx-target="#app-content"
        hx-select="#app-content"
        hx-swap="outerHTML"
        hx-push-url="true">
-    <span class="mobile-tab-icon">🛡️</span>
-    <span class="mobile-tab-label">Équipes</span>
+    <span class="mobile-tab-icon">🏆</span>
+    <span class="mobile-tab-label">Ligue</span>
   </div>
-  <div class="mobile-tab{% if self.my_teams_active() %} active{% endif %}"
-       hx-get="{{ app_routes.team_creation.my_teams(sid) }}"
+  <div class="mobile-tab{% if self.me_active() %} active{% endif %}"
+       hx-get="{{ app_routes.web.me(sid) }}"
        hx-target="#app-content"
        hx-select="#app-content"
        hx-swap="outerHTML"
        hx-push-url="true">
-    <span class="mobile-tab-icon">📊</span>
-    <span class="mobile-tab-label">Mes équipes</span>
-  </div>
-  <div class="mobile-tab">
-    <a class="mobile-tab-link" href="{{ app_routes.auth.logout() }}">
-      <span class="mobile-tab-icon">👤</span>
-      <span class="mobile-tab-label">Compte</span>
-    </a>
+    <span class="mobile-tab-icon">👤</span>
+    <span class="mobile-tab-label">Moi</span>
   </div>
 </div>
 {% endif %}
