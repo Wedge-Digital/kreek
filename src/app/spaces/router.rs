@@ -11,6 +11,7 @@ use crate::app::spaces::io::web::controllers::widgets::create_coach_panel::creat
 use crate::app::spaces::io::web::controllers::widgets::space_admin_candidates_widget::space_admin_candidates_widget;
 use crate::app::spaces::io::web::controllers::widgets::space_admin_members_widget::space_admin_members_widget;
 use crate::app::spaces::io::web::controllers::widgets::space_admin_stats_widget::space_admin_stats_widget;
+use crate::app::spaces::io::web::controllers::widgets::spaces_list_widget::get_spaces_list;
 use crate::app::spaces::io::web::controllers::widgets::spaces_sidebar_widget::get_spaces_sidebar;
 use crate::app::spaces::io::web::join_spaces::join_spaces;
 use crate::app::spaces::io::web::register_space::{register_space, register_space_submit};
@@ -58,6 +59,7 @@ where
             post(remove_member_controller),
         )
         .route(path::SPACES_SIDEBAR, get(get_spaces_sidebar))
+        .route(path::SPACES_LIST, get(get_spaces_list))
         .route(path::SPACE_JOIN, post(join_spaces))
         .route(path::COACH_SELECT_WIDGET, get(get_coach_selector_widget))
         .route(path::COACH_SEARCH_WIDGET, get(search_coaches_controller))

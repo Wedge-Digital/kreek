@@ -4,6 +4,7 @@ pub mod path {
     pub const NEW_SPACE: &str = "/app/space/create";
     pub const SPACE_ALL: &str = "/app/space/all";
     pub const SPACES_SIDEBAR: &str = "/app/spaces";
+    pub const SPACES_LIST: &str = "/app/spaces/list";
     pub const SPACE_JOIN: &str = "/app/space/join";
     pub const COACH_SELECT_WIDGET: &str = "/app/coaches/widget/select";
     pub const COACH_SEARCH_WIDGET: &str = "/app/coaches/widget/search";
@@ -34,6 +35,11 @@ impl Routes {
     }
     pub fn sidebar(&self) -> &'static str {
         path::SPACES_SIDEBAR
+    }
+    /// La liste des espaces du coach, `current` y étant marqué comme l'espace
+    /// courant : la page qui l'héberge pose ce paramètre dans l'URL.
+    pub fn spaces_list(&self, current: &str) -> String {
+        format!("{}?current={current}", path::SPACES_LIST)
     }
 
     pub fn coach_select_widget(&self) -> &'static str {
@@ -75,5 +81,18 @@ impl Routes {
     }
     pub fn members_widget(&self, space_id: &str) -> String {
         path::SPACE_MEMBERS_WIDGET.replace("{space_id}", space_id)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn spaces_list_porte_l_espace_courant_dans_l_url() {
+        assert_eq!(
+            Routes.spaces_list("01HZY000000000000000000000"),
+            "/app/spaces/list?current=01HZY000000000000000000000"
+        );
     }
 }

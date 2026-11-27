@@ -1,0 +1,53 @@
+/* ── Widget « liste des espaces du coach » (BC `spaces`, carte 680) ─────────
+   Portée : `.spaces-list`, racine du widget — le nom de la feuille est le
+   sélecteur de portée. Les classes `mb-` sont celles de la maquette
+   (`assets/rawpages/html/app-mobile.css`), reprises ici sous cette portée. */
+
+.spaces-list.mb-card {
+  background: var(--white);
+  border-radius: 12px;
+  padding: var(--p1);
+}
+
+.spaces-list .mb-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+.spaces-list .mb-row + .mb-row { border-top: 1px solid var(--dark-5); }
+.spaces-list .mb-row--link { color: inherit; text-decoration: none; cursor: pointer; }
+
+.spaces-list .mb-row-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  background: var(--dark-6);
+  overflow: hidden;
+}
+.spaces-list .mb-me-space-logo img { width: 100%; height: 100%; object-fit: cover; }
+
+.spaces-list .mb-row-main { flex: 1; min-width: 0; }
+.spaces-list .mb-row-title {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--dark-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.spaces-list .mb-row-sub {
+  font-size: 12px;
+  color: var(--dark-3);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.spaces-list .mb-row-chevron { color: var(--dark-4); font-size: 18px; }
+.spaces-list .mb-me-check { color: var(--green); font-weight: 700; font-size: 18px; }

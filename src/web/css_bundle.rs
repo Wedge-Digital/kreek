@@ -125,6 +125,7 @@ const FEUILLES_APP: &[&str] = &[
     "widgets/space-admin-candidates.css",
     "widgets/space-admin-members.css",
     "widgets/space-admin-stats.css",
+    "widgets/spaces-list.css",
     "widgets/team-identity.css",
     "widgets/team-matches.css",
     "widgets/team-print-sheet-head.css",

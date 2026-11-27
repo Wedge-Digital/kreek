@@ -1,0 +1,62 @@
+<div class="spaces-list mb-card" hx-disinherit="*">
+  {% for space in spaces %}
+  {% if space.is_current %}
+  {# L'espace courant n'est pas un lien : on y est déjà. #}
+  <div class="mb-row mb-row--current">
+    <div class="mb-row-icon mb-me-space-logo">
+      <img src="{{ space.logo }}" alt="" width="44" height="44">
+    </div>
+    <div class="mb-row-main">
+      <div class="mb-row-title">{{ space.name }}</div>
+      <div class="mb-row-sub">Espace courant</div>
+    </div>
+    <span class="mb-me-check" aria-hidden="true">✓</span>
+  </div>
+  {% else %}
+  {# Même navigation que les tuiles du tiroir : l'accueil appartient à l'hôte,
+     il renvoie un document complet dont on extrait la zone de contenu. #}
+  <a class="mb-row mb-row--link"
+     href="{{ space.home_url }}"
+     hx-get="{{ space.home_url }}"
+     hx-target="{{ content_target }}"
+     hx-select="{{ content_target }}"
+     hx-swap="outerHTML"
+     hx-push-url="true"
+     hx-on::after-request="htmx.trigger(document.body, 'space:changed')">
+    <div class="mb-row-icon mb-me-space-logo">
+      <img src="{{ space.logo }}" alt="" width="44" height="44">
+    </div>
+    <div class="mb-row-main">
+      <div class="mb-row-title">{{ space.name }}</div>
+    </div>
+    <span class="mb-row-chevron" aria-hidden="true">›</span>
+  </a>
+  {% endif %}
+  {% endfor %}
+  {# Les deux pages de `spaces` renvoient un fragment : elles se posent
+     directement dans la zone de contenu. #}
+  <a class="mb-row mb-row--link"
+     href="{{ routes.space_all() }}"
+     hx-get="{{ routes.space_all() }}"
+     hx-target="{{ content_target }}"
+     hx-swap="innerHTML"
+     hx-push-url="true">
+    <div class="mb-row-icon" aria-hidden="true">🔍</div>
+    <div class="mb-row-main">
+      <div class="mb-row-title">Rechercher une ligue</div>
+    </div>
+    <span class="mb-row-chevron" aria-hidden="true">›</span>
+  </a>
+  <a class="mb-row mb-row--link"
+     href="{{ routes.register_space() }}"
+     hx-get="{{ routes.register_space() }}"
+     hx-target="{{ content_target }}"
+     hx-swap="innerHTML"
+     hx-push-url="true">
+    <div class="mb-row-icon" aria-hidden="true">＋</div>
+    <div class="mb-row-main">
+      <div class="mb-row-title">Créer une ligue</div>
+    </div>
+    <span class="mb-row-chevron" aria-hidden="true">›</span>
+  </a>
+</div>
