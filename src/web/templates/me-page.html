@@ -1,0 +1,47 @@
+{% extends "app-layout.html" %}
+
+{# La page « Moi » (carte 681), maquette `app-mobile-me.html` : l'identité du
+   coach, la création d'équipe, ses espaces, la déconnexion. Pas
+   d'administration : elle reste sur ordinateur. #}
+{% block content %}
+<div class="me-page mb-page">
+  <div class="mb-card mb-me-identity">
+    <div class="mb-me-avatar" aria-hidden="true">{{ identity.initial }}</div>
+    <div class="mb-row-main">
+      <div class="h3-gras">{{ identity.coach_name }}</div>
+      <div class="mb-row-sub">Coach · {{ identity.space_name }}</div>
+    </div>
+  </div>
+
+  <div class="mb-section-title">Mes équipes</div>
+  <div class="mb-card">
+    {# Même navigation que l'entrée « Créer une équipe » du menu. #}
+    <a class="mb-row mb-row--link"
+       href="{{ app_routes.team_creation.draft_team(space_id) }}"
+       hx-get="{{ app_routes.team_creation.draft_team(space_id) }}"
+       hx-target="#app-content"
+       hx-select="#app-content"
+       hx-swap="outerHTML"
+       hx-push-url="true">
+      <div class="mb-row-icon" aria-hidden="true">➕</div>
+      <div class="mb-row-main">
+        <div class="mb-row-title">Créer une équipe</div>
+        <div class="mb-row-sub">Choisir un roster et recruter ses joueurs</div>
+      </div>
+      <span class="mb-row-chevron" aria-hidden="true">›</span>
+    </a>
+  </div>
+
+  <div class="mb-section-title">Mes espaces</div>
+  {# Le widget de `spaces` (carte 680) porte sa carte et ses lignes ; l'espace
+     courant est désigné dans son URL. #}
+  <div hx-get="{{ app_routes.spaces.spaces_list(space_id) }}"
+       hx-trigger="load"
+       hx-target="this"
+       hx-swap="innerHTML"
+       hx-disinherit="*">
+  </div>
+
+  <a class="btn btn-outline mb-me-logout" href="{{ app_routes.auth.logout() }}">Se déconnecter</a>
+</div>
+{% endblock %}

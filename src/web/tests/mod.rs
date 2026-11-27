@@ -2,6 +2,7 @@ mod test_actions_membres;
 mod test_candidats_ajout_direct;
 mod test_contrat_feuilles_imprimees;
 mod test_cookie_de_session;
+mod test_me_page;
 mod test_menu_administration;
 mod test_persistent_session;
 mod test_realtime_presence;

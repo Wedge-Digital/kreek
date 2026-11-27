@@ -13,6 +13,8 @@ pub mod path {
     /// `space_scope`, qui résout `match_report_id`.
     pub const REALTIME_MATCH_PRESENCE: &str =
         "/app/{space_id}/realtime/matches/{match_report_id}/presence";
+    /// La page « Moi » du coach (carte 681) — sous `space_scope`.
+    pub const ME: &str = "/app/{space_id}/me";
     pub const SPACES_WIDGET_TESTER: &str = "/spaces/widget/tester";
     pub const KREEK_SELECT_TESTER: &str = "/kreek-select-tester";
     pub const KREEK_SELECT_TESTER_DATA: &str = "/kreek-select-tester/data";
@@ -42,9 +44,25 @@ impl Routes {
     pub fn realtime_presence(&self) -> &'static str {
         path::REALTIME_PRESENCE
     }
+    pub fn me(&self, space_id: &str) -> String {
+        path::ME.replace("{space_id}", space_id)
+    }
     pub fn realtime_match_presence(&self, space_id: &str, match_report_id: &str) -> String {
         path::REALTIME_MATCH_PRESENCE
             .replace("{space_id}", space_id)
             .replace("{match_report_id}", match_report_id)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn me_porte_l_espace_dans_le_chemin() {
+        assert_eq!(
+            Routes.me("01ARZ3NDEKTSV4RRFFQ69G5FAV"),
+            "/app/01ARZ3NDEKTSV4RRFFQ69G5FAV/me"
+        );
     }
 }

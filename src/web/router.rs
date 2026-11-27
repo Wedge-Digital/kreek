@@ -4,6 +4,7 @@ use crate::web::app_menu::app_menu;
 use crate::web::kreek_select_tester::{
     get_kreek_select_test_colors, get_kreek_select_test_data, get_kreek_select_tester,
 };
+use crate::web::me_controller::get_me_page;
 use crate::web::realtime::close_streams_controller::post_close_my_streams;
 use crate::web::realtime::presence_controller::post_presence;
 use crate::web::realtime::presence_widget::get_presence_widget;
@@ -19,6 +20,7 @@ pub fn router() -> Router<AppState> {
     Router::new()
         .route(path::APP_LAYOUT, get(app_layout))
         .route(path::MENU, get(app_menu))
+        .route(path::ME, get(get_me_page))
         .route(path::REALTIME_STREAM, get(get_realtime_stream))
         .route(path::REALTIME_PRESENCE, post(post_presence))
         .route(path::REALTIME_MATCH_PRESENCE, get(get_presence_widget))

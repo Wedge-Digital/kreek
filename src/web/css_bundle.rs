@@ -103,6 +103,7 @@ const FEUILLES_APP: &[&str] = &[
     "pages/match-report-shared.css",
     "pages/match-report-step1.css",
     "pages/match-report-step5.css",
+    "pages/me-page.css",
     "pages/ms-page.css",
     "pages/my-matches.css",
     "pages/my-teams-container.css",

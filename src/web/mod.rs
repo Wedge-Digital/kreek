@@ -4,6 +4,7 @@ pub mod app_shell;
 pub mod css_bundle;
 pub mod htmx;
 pub mod kreek_select_tester;
+pub mod me_controller;
 pub mod middleware;
 pub mod ports;
 pub mod realtime;
