@@ -589,6 +589,18 @@
 "test_my_matches" = ["competitions", "match_report", "teams", "auth", "spaces",
                      "references", "team_creation", "players", "ranking"]
 
+# Carte 683 — la navigation mobile (épic I6-E1-KR), scénarios S1 à S7. La barre,
+# l'en-tête et la page « Moi » sont dans `src/web` (déjà `@core`). Les onglets
+# ouvrent l'accueil (`news`), « Mes équipes » et la création (`team_creation`),
+# la fiche d'une équipe (`teams`), « Mes matchs » et les compétitions
+# (`competitions`, qui lit `match_report` pour ses boutons). « Moi » charge le
+# widget des espaces (`spaces`), dont S4 rejoint et crée des espaces ; les
+# coachs sont inscrits et connectés par `auth`, S5 s'y déconnecte. Le reste est
+# la fixture `create_full_competition` et l'équipe construite en HTTP
+# (`references`, `players`, `ranking`).
+"test_mobile_navigation" = ["spaces", "news", "team_creation", "teams", "competitions",
+                            "auth", "match_report", "references", "players", "ranking"]
+
 # ── Trou de couverture connu ─────────────────────────────────────────────────
 # Le BC `news` n'a qu'une seule couverture e2e, partielle : le widget
 # "Derniers résultats" de l'accueil (`test_accueil_derniers_resultats`, fourni
