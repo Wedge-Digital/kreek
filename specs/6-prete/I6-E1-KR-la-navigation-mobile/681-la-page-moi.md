@@ -44,8 +44,10 @@ périmètre de `space_scope`, une feuille CSS et `src/web/css_bundle.rs`.
 
 - Le contrôleur ne lit qu'un BC par port : le nom de l'espace vient de `spaces`,
   la liste est le widget de `spaces`.
-- Un espace dont le coach n'est pas membre : refusé par `space_scope`, comme les
-  autres pages d'espace.
+- Un espace dont le coach n'est pas membre : `404`. Ce n'est pas `space_scope` qui
+  le refuse — il ne contrôle que l'appartenance des ressources du chemin à l'espace,
+  pas celle du coach —, mais la lecture du nom de l'espace parmi ceux du coach. La
+  question des autres pages d'espace est remontée au home repo (I30).
 
 ## Tests
 
