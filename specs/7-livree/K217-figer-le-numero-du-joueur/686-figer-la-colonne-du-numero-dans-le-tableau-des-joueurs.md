@@ -1,7 +1,7 @@
 ---
 id: 686-figer-la-colonne-du-numero-dans-le-tableau-des-joueurs
 parent: K217
-status: approved
+status: done
 ---
 
 # Figer la colonne du numéro dans le tableau des joueurs

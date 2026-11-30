@@ -1,7 +1,7 @@
 ---
 id: K217
 title: "Figer le numéro du joueur"
-status: approved
+status: done
 ---
 
 # K217 — Figer le numéro du joueur
@@ -14,3 +14,5 @@ page d'équipe défile à l'horizontale et perd le numéro du joueur lu. Sans no
 ## Tickets
 
 - `686-figer-la-colonne-du-numero-dans-le-tableau-des-joueurs` — Figer la colonne du numéro dans le tableau des joueurs
+
+**Livrée le 2026-11-30** : suite e2e complète verte (596 réussis, 7 ignorés) hors les deux tests de la carte, repassés seuls après correction (2 sur 2, trois passes).
