@@ -237,3 +237,70 @@
   .players-widget .player-absence-mot { display: none; }
   .players-widget .player-absence { margin-left: 5px; padding: 2px 5px; }
 }
+
+/* ── Colonne du numéro figée sur mobile (carte 686) ──────────────────────────
+   Le tableau défile à l'horizontale sous 768 px : sans repère, on perd le
+   numéro du joueur dont on lit la ligne dès qu'on part vers les compétences ou
+   la valeur. La colonne « # » reste collée au bord gauche du conteneur
+   défilant, en-tête compris ; le nom, lui, défile (décision de la carte).
+
+   Rien de tout cela ne s'applique au-dessus de 768 px : sur ordinateur, le
+   tableau reste tel qu'il était. */
+@media (max-width: 768px) {
+  .players-widget .player-table .player-col-jersey,
+  .players-widget .player-table .cell-jersey {
+    position: sticky; left: 0; z-index: 1;
+  }
+
+  /* **Fond opaque.** Les cellules portent déjà la couleur de leur ligne —
+     zébrage, survol ; l'absent ne change que la couleur du texte. Seul le
+     survol en édition la remplace par `inherit`, transparent ici puisque la
+     `<tr>` n'a pas de fond : on y pose le blanc du widget, qui est ce que le
+     reste de la ligne laisse voir. */
+  .players-widget .player-table.edit-mode tbody tr.player-table-row:hover td.cell-jersey,
+  .players-widget .player-table.edit-mode tbody tr.player-table-row:hover td.drag-handle-cell {
+    background: var(--white);
+  }
+
+  /* `overflow: visible` : la règle des colonnes tronquées (`td:nth-child(2)`)
+     atteint aussi cette cellule, la poignée la précédant dans le DOM, et
+     rognerait le dégradé posé juste à sa droite. Le numéro tient en largeur. */
+  .players-widget .player-table tbody td.cell-jersey { overflow: visible; }
+
+  /* **Séparation et dégradé, seulement quand le tableau a défilé** : ils
+     suivent `has-more-left`, posée par le script du fragment sur le cadre.
+
+     Le trait est une ombre **à l'intérieur** de la cellule et non une
+     bordure : en `border-collapse: collapse`, une bordure appartient à la
+     grille du tableau plutôt qu'à la cellule, et ne la suit pas toujours quand
+     elle est figée. */
+  .players-widget .player-table-frame.has-more-left .player-col-jersey,
+  .players-widget .player-table-frame.has-more-left .cell-jersey {
+    box-shadow: inset -1px 0 0 var(--dark-4);
+  }
+
+  /* Le dégradé du cadre partirait du bord gauche et voilerait la colonne
+     figée. Il est remplacé par une bande accrochée à droite de chaque cellule
+     figée : elle commence donc exactement où la colonne s'arrête, quelle que
+     soit sa largeur — en lecture comme en édition, où le champ l'élargit. */
+  .players-widget .player-table-frame::before { display: none; }
+  .players-widget .player-table .player-col-jersey::after,
+  .players-widget .player-table .cell-jersey::after {
+    content: ''; position: absolute; top: 0; bottom: 0; left: 100%; width: 28px;
+    pointer-events: none; opacity: 0; transition: opacity 0.15s;
+    background: linear-gradient(to left, rgba(255,255,255,0), var(--white));
+  }
+  .players-widget .player-table-frame.has-more-left .player-col-jersey::after,
+  .players-widget .player-table-frame.has-more-left .cell-jersey::after { opacity: 1; }
+
+  /* **Mode édition** : la poignée précède le numéro et se fige avec lui. Sa
+     largeur est fixée, padding compris, pour que le numéro se colle
+     exactement à sa droite. */
+  .players-widget .player-table.edit-mode .drag-handle-cell {
+    position: sticky; left: 0; z-index: 1;
+    box-sizing: border-box; width: 28px; min-width: 28px; max-width: 28px;
+    padding-left: 0; padding-right: 0;
+  }
+  .players-widget .player-table.edit-mode .player-col-jersey,
+  .players-widget .player-table.edit-mode .cell-jersey { left: 28px; }
+}

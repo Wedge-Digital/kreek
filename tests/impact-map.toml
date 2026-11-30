@@ -610,6 +610,13 @@
                                    "teams", "team_creation", "players", "references",
                                    "ranking", "spp_calculator"]
 
+# Carte 686 — la colonne « # » du tableau des joueurs reste figée sur mobile.
+# `players` sert le tableau et sa feuille ; `teams` la fiche et le bandeau qui
+# fait entrer en édition. `build_full_competition` traverse les BCs de la
+# fixture ; aucun match n'est joué.
+"test_frozen_jersey_column" = ["players", "teams", "competitions", "references",
+                               "team_creation", "ranking", "spaces"]
+
 # ── Trou de couverture connu ─────────────────────────────────────────────────
 # Le BC `news` n'a qu'une seule couverture e2e, partielle : le widget
 # "Derniers résultats" de l'accueil (`test_accueil_derniers_resultats`, fourni
