@@ -222,14 +222,81 @@ C'est le mode de panne exact de la carte 427 — un listener sur trois qui
 abandonne en silence. Rien à faire ici, mais c'est à savoir le jour où l'écart
 se voit.
 
+## Rafraîchissement du 2026-11-30
+
+Relue contre le code de `demo` (`a20e5eae`) : le constat tient. `get_tab_stats`
+(`competition_detail.rs`) sert toujours les quatre `mock_*` à ses deux sorties.
+
+**La donnée de production a été vérifiée**, en lecture seule : 346 matchs
+`completed` sur 12 saisons, **aucun** score ni nombre de blessures à `NULL`, 324
+matchs avec au moins une blessure. Le `COALESCE` reste dû — la colonne est
+nullable —, mais aucune équipe n'est aujourd'hui menacée de disparaître.
+
+**Ce qu'est une blessure, ici.** `count_casualties` ne compte que les actions
+`Sortie` ; un `Blesse` (commotion, mort…) n'y entre pas. Les tableaux
+« Blessures » comptent donc des **sorties infligées / encaissées**. Les libellés
+restent « Blessures » (décision de la conception), mais c'est ce nombre-là.
+
+### Un port de lecture à part, et non une méthode de plus sur `IMatchDayRepository`
+
+Ce port a **neuf** implémentations, dont huit doublures de test (listener de
+publication, `coach_matches_service`, six use cases d'administration). Une
+méthode de plus les obligerait toutes à suivre, pour une lecture qu'aucune
+n'utilise.
+
+```rust
+// competitions/domain/season_stats_repository_port.rs
+#[async_trait]
+pub trait ISeasonStatsRepository: Send + Sync {
+    async fn find_season_stat_totals(&self, season_id: &str)
+        -> Result<Vec<TeamStatTotalsDto>, MatchDayRepositoryError>;
+}
+```
+
+Implémenté par `MatchDayRepository`, qui possède déjà la table ; reçu dans le
+contexte de `competitions` sous `season_stats_repository: Arc<dyn
+ISeasonStatsRepository>`. Le contrôleur lit le dépôt directement, comme les
+onglets Résultats et Calendrier — c'est une lecture sans intention métier.
+
+### `full_page()` et ses appelants
+
+Neuf appels (`competition_detail.rs`, `resultats_tab_controller.rs`,
+`calendrier_tab_controller.rs`) passent aujourd'hui `vec![], vec![], vec![],
+vec![]`. Ils passent `StatTables::default()` ; seul l'onglet Statistiques en
+construit une vraie.
+
+### Fonctions de 20 lignes au plus
+
+- `get_tab_stats` dépasse déjà la borne : il est découpé — lecture des
+  identifiants, chargement des totaux, rendu fragment ou page.
+- `build_stat_tables` délègue à une fonction de tri-et-rang unique, appelée quatre
+  fois avec sa clé (`td_for`, `cas_for`, `td_against`, `cas_against`) : chaque
+  tableau n'est qu'un appel, pas une copie.
+- Chaque fonction nouvelle a son test (cf. CLAUDE.md, « Couverture obligatoire »).
+
+### Erreur du dépôt
+
+Même conduite que l'onglet Résultats : un échec de lecture se journalise sous
+`kreek::` et rend une erreur, **jamais** quatre tableaux vides — qu'on prendrait
+pour une saison sans match.
+
+### Mobile
+
+Sous 768 px, la grille passe déjà à une colonne (`competition-detail.css`). Il
+reste à **tronquer** les noms de coach et d'équipe longs (`min-width: 0`,
+`text-overflow: ellipsis`) pour qu'aucune ligne ne déborde à 375 px ; le nombre
+reste toujours visible. Vérifié par la carte 475.
+
 ## Checklist
 
 - [ ] `sql/stats/season_team_totals.sql`
-- [ ] `TeamStatTotalsDto` + `find_season_stat_totals` sur `IMatchDayRepository`
+- [ ] `TeamStatTotalsDto` + `ISeasonStatsRepository::find_season_stat_totals`, implémenté par `MatchDayRepository`, injecté dans le contexte
 - [ ] `io/web/stats_view.rs` — `StatTables` et `build_stat_tables`
-- [ ] `full_page()` prend `StatTables` au lieu de quatre `Vec` positionnels
-- [ ] Les deux sorties de `get_tab_stats` branchées
+- [ ] `full_page()` prend `StatTables` au lieu de quatre `Vec` positionnels ; les neuf appels suivent
+- [ ] Les deux sorties de `get_tab_stats` branchées, la fonction découpée sous 20 lignes
+- [ ] Erreur du dépôt : journalisée, rendue comme une erreur et non comme un état vide
 - [ ] État vide dans `competition-tab-stats.html`, **un seul message**
-- [ ] Les cinq `mock_*` supprimées, `mock_teams` comprise
-- [ ] Les huit tests unitaires, les quatre d'intégration
+- [ ] Noms tronqués sur mobile
+- [ ] Les cinq `mock_*` supprimées, `mock_teams` comprise (consommateurs vérifiés, règle 4)
+- [ ] Les huit tests unitaires, les quatre d'intégration, un test par fonction nouvelle
 - [ ] `make lint && make test && make check-arch`

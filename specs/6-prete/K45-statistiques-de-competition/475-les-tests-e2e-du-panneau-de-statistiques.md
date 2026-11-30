@@ -54,10 +54,46 @@ cliquer_quand_cable(page, '.tab[data-tab="stats"]')
 **Aucun `sleep`.** Une durée fixe n'a aucune marge sur une machine chargée — et
 c'est exactement là que la suite échoue.
 
+## Rafraîchissement du 2026-11-30
+
+### Un quatrième scénario : le mobile
+
+| Scénario | Ce qu'il prouve |
+|---|---|
+| `test_mobile_stats_tables_stack_without_overflow` | à 390 px, les quatre tableaux s'empilent, aucune ligne ne déborde (`scrollWidth ≤ clientWidth`), un nom long est tronqué et son nombre reste visible |
+
+La navigation mobile mène désormais à cet onglet ; la conception ne parlait que
+d'ordinateur. Sur mobile, l'onglet se choisit dans le `kreek-select`
+`.tab-select`, pas dans la barre `.tab` (masquée sous 768 px).
+
+### Le montage
+
+- **Une compétition dédiée par module**, par `build_full_competition` : aucune
+  donnée partagée avec les autres tests, sans quoi les totaux dépendraient de
+  l'ordre d'exécution.
+- **Les rapports se publient par `play_match`** (`match_report_helpers.py`), qui
+  pose les touchdowns et, par `home_sorties`, les sorties de l'équipe à domicile.
+  Il lui manque **`away_sorties`** : on l'ajoute, au même modèle — sans lui,
+  l'équipe extérieure ne peut rien infliger et la moitié « extérieur » de l'`UNION`
+  n'est jamais éprouvée sur les blessures.
+- **Une blessure, ici, est une `Sortie`** : `count_casualties` ignore les
+  `Blesse`. Le montage n'en pose donc pas d'autre.
+- **Les valeurs attendues sont écrites en dur** dans le test, à partir des
+  scores qu'il a lui-même joués — jamais relues dans la base.
+
+### Noms des tests
+
+En anglais (règle 18), y compris les trois scénarios ci-dessus :
+`test_stats_tab_shows_four_tables`, `test_values_match_published_reports`,
+`test_season_without_match_shows_single_empty_state`.
+
 ## Checklist
 
-- [ ] `tests/e2e/test_competition_stats.py`, les trois scénarios
-- [ ] Une équipe à domicile **et** à l'extérieur dans le montage
+- [ ] `tests/e2e/test_competition_stats.py`, les quatre scénarios, noms en anglais
+- [ ] `away_sorties` ajouté à `play_match`
+- [ ] Une équipe à domicile **et** à l'extérieur dans le montage, des sorties des deux côtés
 - [ ] Une équipe qui inflige beaucoup et encaisse peu
+- [ ] Le scénario mobile à 390 px, onglet choisi par `.tab-select`
 - [ ] `cliquer_quand_cable`, **aucun `sleep`**
+- [ ] Entrée dans `tests/impact-map.toml`
 - [ ] `make e2e` vert
