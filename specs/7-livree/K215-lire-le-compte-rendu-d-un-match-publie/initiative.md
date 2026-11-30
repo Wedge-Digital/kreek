@@ -1,7 +1,7 @@
 ---
 id: K215
 title: "Lire le compte rendu d'un match publié"
-status: in_progress
+status: done
 ---
 
 # K215 — Lire le compte rendu d'un match publié
@@ -13,3 +13,5 @@ ni maquette.
 ## Tickets
 
 - `685-lire-le-compte-rendu-d-un-match-publie` — Lire le compte rendu d'un match publié
+
+**Livrée le 2026-11-30** : suite e2e complète verte (596 réussis, 7 ignorés).

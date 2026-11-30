@@ -1,7 +1,7 @@
 ---
 id: 685-lire-le-compte-rendu-d-un-match-publie
 parent: K215
-status: approved
+status: done
 ---
 
 # Lire le compte rendu d'un match publié
