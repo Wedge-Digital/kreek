@@ -44,6 +44,13 @@ ignore = [
     # en dépend, alors que nous n'utilisons que PostgreSQL. Absente du graphe.
     # Constaté le 2026-11-11.
     "RUSTSEC-2026-0459",
+
+    # chrono 0.4.45 — non maintenue, sans faille connue, aucune version
+    # corrigée. **Compilée** : dépendance directe de kreek, utilisée partout
+    # (dates des journées, des événements, des sessions). Exposition assumée ;
+    # son remplacement (jiff ou time) est une initiative du home repo (I31).
+    # Constaté le 2026-11-30 (carte 684).
+    "RUSTSEC-2026-0543",
 ]
 
 # `spin` 0.9.8 était *yanked* — ce qui n'est pas un avis et n'a donc pas
