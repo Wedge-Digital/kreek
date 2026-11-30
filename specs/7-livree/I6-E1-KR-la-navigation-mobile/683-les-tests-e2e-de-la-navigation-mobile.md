@@ -2,7 +2,7 @@
 id: 683-les-tests-e2e-de-la-navigation-mobile
 parent: I6-E1-KR
 ticket: I6-E1-KR-T4
-status: ready
+status: done
 ---
 
 # Les tests e2e de la navigation mobile

@@ -2,7 +2,7 @@
 id: 681-la-page-moi
 parent: I6-E1-KR
 ticket: I6-E1-KR-T2
-status: ready
+status: done
 ---
 
 # La page « Moi »

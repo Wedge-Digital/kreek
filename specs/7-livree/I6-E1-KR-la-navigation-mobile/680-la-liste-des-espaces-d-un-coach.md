@@ -2,7 +2,7 @@
 id: 680-la-liste-des-espaces-d-un-coach
 parent: I6-E1-KR
 ticket: I6-E1-KR-T1
-status: ready
+status: done
 ---
 
 # La liste des espaces d'un coach

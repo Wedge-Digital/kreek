@@ -1,7 +1,7 @@
 ---
 id: I6-E1-KR
 title: "La navigation mobile"
-status: ready
+status: done
 origine: kreek-homerepo:initiatives/5-realisation/I6-la-navigation-mobile/I6-E1-la-navigation-mobile
 ---
 
@@ -37,3 +37,5 @@ mène l'onglet « Moi » vers cette page. 683 rejoue les scénarios.
 ## Terminé quand
 
 Les scénarios S1 à S7 de `I6-E1` passent dans la suite e2e.
+
+**Livrée le 2026-11-30** : suite e2e complète verte (595 réussis, 7 ignorés).

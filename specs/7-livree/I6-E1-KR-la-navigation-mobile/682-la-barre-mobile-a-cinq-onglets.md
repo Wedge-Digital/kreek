@@ -2,7 +2,7 @@
 id: 682-la-barre-mobile-a-cinq-onglets
 parent: I6-E1-KR
 ticket: I6-E1-KR-T3
-status: ready
+status: done
 ---
 
 # La barre mobile à cinq onglets
