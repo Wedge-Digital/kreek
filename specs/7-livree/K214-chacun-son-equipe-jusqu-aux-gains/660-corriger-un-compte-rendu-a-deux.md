@@ -1,7 +1,7 @@
 ---
 id: 660-corriger-un-compte-rendu-a-deux
 parent: K22
-status: approved
+status: done
 ---
 
 # Corriger un compte rendu à deux

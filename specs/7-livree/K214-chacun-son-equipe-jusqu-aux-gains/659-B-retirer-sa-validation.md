@@ -1,7 +1,7 @@
 ---
 id: 659-B-retirer-sa-validation
 parent: K22
-status: approved
+status: done
 ---
 
 # Retirer sa validation

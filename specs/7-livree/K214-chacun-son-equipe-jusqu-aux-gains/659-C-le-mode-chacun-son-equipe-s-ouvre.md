@@ -1,7 +1,7 @@
 ---
 id: 659-C-le-mode-chacun-son-equipe-s-ouvre
 parent: K22
-status: approved
+status: done
 ---
 
 # Le récapitulatif en direct, et le mode « Chacun son équipe » s'ouvre

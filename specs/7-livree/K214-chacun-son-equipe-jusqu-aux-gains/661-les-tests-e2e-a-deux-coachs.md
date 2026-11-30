@@ -1,7 +1,7 @@
 ---
 id: 661-les-tests-e2e-a-deux-coachs
 parent: K22
-status: approved
+status: done
 ---
 
 # Les tests e2e à deux coachs

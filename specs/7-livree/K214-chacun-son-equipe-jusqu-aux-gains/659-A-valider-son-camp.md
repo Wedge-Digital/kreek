@@ -1,7 +1,7 @@
 ---
 id: 659-A-valider-son-camp
 parent: K22
-status: approved
+status: done
 ---
 
 # Valider son camp — la seconde validation publie
