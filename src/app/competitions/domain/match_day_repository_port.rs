@@ -33,6 +33,8 @@ pub struct PairingDisplayDto {
 /// pour le widget "Derniers résultats" de la page d'accueil. `season_id`,
 /// `competition_id`, `home_team_id` et `away_team_id` ne sont pas affichés :
 /// ils servent uniquement au calcul d'autorisation du lien vers le rapport.
+/// `match_status` décide si ce calcul compte : un match `completed` porte son
+/// lien pour tous (carte 685).
 pub struct LatestResultDto {
     pub pairing_id: String,
     pub season_id: String,
@@ -45,6 +47,7 @@ pub struct LatestResultDto {
     pub away_team_id: String,
     pub away_team_name: String,
     pub away_score: Option<i32>,
+    pub match_status: String,
     pub match_report_url: Option<String>,
     pub published_at: Option<time::OffsetDateTime>,
 }

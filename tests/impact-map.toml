@@ -601,6 +601,15 @@
 "test_mobile_navigation" = ["spaces", "news", "team_creation", "teams", "competitions",
                             "auth", "match_report", "references", "players", "ranking"]
 
+# Carte 685 — un coach qui n'a pas joué un match publié l'ouvre depuis l'onglet
+# Résultats (`competitions`) et en lit le récapitulatif (`match_report`). Le
+# coach est inscrit et rejoint l'espace (`auth`, `spaces`) ; publier un match
+# passe par tout le parcours du rapport, et `build_full_competition` traverse
+# les BCs de la fixture.
+"test_published_report_reading" = ["match_report", "competitions", "auth", "spaces",
+                                   "teams", "team_creation", "players", "references",
+                                   "ranking", "spp_calculator"]
+
 # ── Trou de couverture connu ─────────────────────────────────────────────────
 # Le BC `news` n'a qu'une seule couverture e2e, partielle : le widget
 # "Derniers résultats" de l'accueil (`test_accueil_derniers_resultats`, fourni

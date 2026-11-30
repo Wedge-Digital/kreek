@@ -553,6 +553,7 @@ struct LatestResultRow {
     away_team_id: String,
     away_team_name: String,
     away_score: Option<i32>,
+    match_status: String,
     match_report_url: Option<String>,
     published_at: Option<time::OffsetDateTime>,
 }
@@ -571,6 +572,7 @@ impl From<LatestResultRow> for LatestResultDto {
             away_team_id: r.away_team_id,
             away_team_name: r.away_team_name,
             away_score: r.away_score,
+            match_status: r.match_status,
             match_report_url: r.match_report_url,
             published_at: r.published_at,
         }

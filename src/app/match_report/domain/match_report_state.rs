@@ -41,6 +41,12 @@ impl MatchReportState {
         }
     }
 
+    /// Le rapport est-il publié ? C'est ce qui ouvre son récapitulatif à tout
+    /// coach (carte 685) : aucun autre état ne s'ouvre à un tiers.
+    pub fn is_published(&self) -> bool {
+        matches!(self, Self::Published(_))
+    }
+
     /// L'espace du rapport, quel que soit son état.
     ///
     /// `None` pour un rapport annulé : cet état ne garde que son identifiant et
@@ -1013,6 +1019,24 @@ mod tests {
             (starter, EntryMode::SoloEntry)
         );
         assert_eq!(rtp.into_pre_match().started_by, starter);
+    }
+
+    /// Carte 685 : seul l'état publié se dit publié — ni le brouillon, ni le
+    /// rapport prêt à publier, ni celui qu'on vient de dépublier.
+    #[test]
+    fn only_a_published_report_is_published() {
+        let (draft, confirmer) = draft_by_competition();
+        let mut events = vec![created_event_of(&draft)];
+        assert!(!rehydrate(events.clone()).unwrap().is_published());
+        events.push(MatchReportDomainEvent::SelectionConfirmed {
+            confirmed_by: confirmer,
+        });
+        events.push(post_match_event(confirmer));
+        assert!(!rehydrate(events.clone()).unwrap().is_published());
+        events.push(published_event(confirmer));
+        assert!(rehydrate(events.clone()).unwrap().is_published());
+        events.push(unpublished_event(confirmer));
+        assert!(!rehydrate(events).unwrap().is_published());
     }
 
     /// Un flux ancien garde son démarreur jusqu'à la publication.

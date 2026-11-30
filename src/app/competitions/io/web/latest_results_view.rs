@@ -1,5 +1,6 @@
 use crate::app::auth::domain::user::User;
 use crate::app::competitions::domain::match_day_repository_port::LatestResultDto;
+use crate::app::competitions::io::web::resultats_view::is_published_result;
 use crate::app::shared_kernel::bloodbowl::admin_access::is_admin;
 use crate::app::shared_kernel::bloodbowl::ids::CompetitionId;
 use crate::app::shared_kernel::identity::ids::SpaceId;
@@ -34,6 +35,15 @@ impl LatestResultsAuthorization {
             || self.admin_competition_ids.contains(competition_id)
             || self.my_team_ids.contains(home_team_id)
             || self.my_team_ids.contains(away_team_id)
+    }
+
+    /// Le résultat porte-t-il son lien (carte 685) ? La même règle que
+    /// `ResultAuthorization::links` : un match joué se lit par tous, les
+    /// autres gardent le filtre d'`allows`. La requête ne remonte aujourd'hui
+    /// que des matchs joués ; la règle ne compte pas sur elle.
+    pub fn links(&self, row: &LatestResultDto) -> bool {
+        is_published_result(&row.match_status)
+            || self.allows(&row.competition_id, &row.home_team_id, &row.away_team_id)
     }
 }
 
@@ -115,10 +125,9 @@ pub fn to_latest_result_vm(
 ) -> LatestResultVm {
     let home_score = row.home_score.unwrap_or(0) as u32;
     let away_score = row.away_score.unwrap_or(0) as u32;
-    let report_url = if authz.allows(&row.competition_id, &row.home_team_id, &row.away_team_id) {
-        row.match_report_url
-    } else {
-        None
+    let report_url = match authz.links(&row) {
+        true => row.match_report_url,
+        false => None,
     };
     LatestResultVm {
         competition_name: row.competition_name,
@@ -222,6 +231,7 @@ mod tests {
             away_team_id: "away".into(),
             away_team_name: "Away".into(),
             away_score,
+            match_status: "completed".into(),
             match_report_url: Some("/report".into()),
             published_at: None,
         }
@@ -248,9 +258,30 @@ mod tests {
         assert!(!vm.away_is_winner);
     }
 
+    /// Carte 685 : un tiers touche un match joué ; le compte rendu publié se
+    /// lit par tous.
     #[test]
-    fn report_url_hidden_when_not_authorized() {
+    fn a_third_party_links_a_completed_result() {
         let vm = to_latest_result_vm(sample_row(Some(1), Some(0)), &authz(false, &[], &[]));
-        assert_eq!(vm.report_url, None);
+        assert_eq!(vm.report_url.as_deref(), Some("/report"));
+    }
+
+    /// Hors d'un match joué, le lien mène à la saisie : le filtre d'avant.
+    #[test]
+    fn report_url_hidden_from_a_third_party_outside_a_completed_match() {
+        for status in ["in_progress", "upcoming"] {
+            let mut row = sample_row(Some(1), Some(0));
+            row.match_status = status.into();
+            let vm = to_latest_result_vm(row, &authz(false, &[], &[]));
+            assert_eq!(vm.report_url, None, "{status}");
+        }
+    }
+
+    #[test]
+    fn a_match_coach_keeps_the_link_outside_a_completed_match() {
+        let mut row = sample_row(Some(1), Some(0));
+        row.match_status = "in_progress".into();
+        let vm = to_latest_result_vm(row, &authz(false, &[], &["home"]));
+        assert_eq!(vm.report_url.as_deref(), Some("/report"));
     }
 }

@@ -208,4 +208,27 @@ mod tests {
         assert_eq!(html.matches("match-outcome--win").count(), 1, "{html}");
         assert_eq!(html.matches(r#"class="match-outcome"#).count(), 1, "{html}");
     }
+
+    /// Carte 685 : sur la fiche d'une équipe qu'il ne coache pas, un tiers
+    /// touche le match joué — il mène au compte rendu publié —, mais ni le
+    /// match en cours ni celui à venir, qui mènent à la saisie.
+    #[test]
+    fn a_third_party_reaches_only_the_completed_match() {
+        let mut played = rencontre("p1", "completed");
+        played.match_report_url = Some("/rapport/recap".to_string());
+        let third_party = ResultAuthorization {
+            is_admin: false,
+            my_team_ids: std::collections::HashSet::from(["C".to_string()]),
+        };
+        let rows = vec![
+            played,
+            rencontre("p2", "in_progress"),
+            rencontre("p3", "upcoming"),
+        ];
+        let links: Vec<Option<String>> = build_team_matches(rows, &third_party, "A", "space")
+            .into_iter()
+            .map(|m| m.report_url)
+            .collect();
+        assert_eq!(links, vec![Some("/rapport/recap".to_string()), None, None]);
+    }
 }

@@ -55,6 +55,26 @@ pub async fn is_authorized(
     is_coach_of_either_team(deps, scope, &user.id.to_string()).await
 }
 
+/// Peut lire le récapitulatif de ce rapport (carte 685).
+///
+/// Publié, il se lit par tout coach connecté : c'est le résultat d'un match,
+/// qu'on consulte depuis l'onglet Résultats. Pas encore publié, il reste à
+/// ceux d'`is_authorized` — les admins et les deux coachs. `published` est la
+/// réponse du domaine, `MatchReportState::is_published`.
+///
+/// Une règle de **lecture** : `is_authorized`, qui garde aussi l'annulation,
+/// n'est pas élargie, et l'écriture garde la sienne (`can_write_report`).
+// arch:no-instrument — service de lecture : une question de droit, aucune intention métier
+pub async fn may_read_recap(
+    deps: &AccesRapportDeps<'_>,
+    user: &User,
+    space_id: &str,
+    scope: &PorteeRapport,
+    published: bool,
+) -> bool {
+    published || is_authorized(deps, user, space_id, scope).await
+}
+
 /// Les camps où l'utilisateur écrit — ce qui décide du ✕ de chaque ligne du
 /// journal et de la suppression (cartes 635 et 656).
 ///
@@ -920,5 +940,48 @@ mod write_tests {
             failing: Some(HOME),
         };
         assert!(may_choose_entry_mode(&team_data, HOME, HOME, EntryMode::SoloEntry).await);
+    }
+
+    // ── Carte 685 — la lecture du récapitulatif ─────────────────────────────
+
+    /// Ce que répond la règle de lecture à `who`, sur un rapport publié ou non.
+    async fn may_read(who: &str, published: bool) -> bool {
+        let admin_access = FakeAdminAccess::new().space_admin(
+            &EntityId::try_new(ADMIN).unwrap(),
+            &EntityId::try_new(SPACE).unwrap(),
+        );
+        let team_data = FakeTeamData { failing: None };
+        let deps = AccesRapportDeps {
+            admin_access: &admin_access,
+            team_data: &team_data,
+        };
+        may_read_recap(&deps, &user(who), SPACE, &scope(), published).await
+    }
+
+    #[tokio::test]
+    async fn a_third_party_reads_a_published_report() {
+        assert!(may_read(THIRD_PARTY, true).await);
+    }
+
+    #[tokio::test]
+    async fn a_third_party_does_not_read_a_report_ready_to_publish() {
+        assert!(!may_read(THIRD_PARTY, false).await);
+    }
+
+    /// Les admins et les deux coachs lisent, publié ou non : inchangé.
+    #[tokio::test]
+    async fn admins_and_match_coaches_read_either_way() {
+        for who in [ADMIN, HOME_COACH, AWAY_COACH] {
+            assert!(may_read(who, true).await, "{who} publié");
+            assert!(may_read(who, false).await, "{who} prêt à publier");
+        }
+    }
+
+    /// La lecture ouverte n'ouvre pas l'écriture : un tiers qui lit un
+    /// rapport publié n'y écrit toujours pas.
+    #[tokio::test]
+    async fn reading_a_published_report_grants_no_writing() {
+        assert!(may_read(THIRD_PARTY, true).await);
+        assert!(!may_write(THIRD_PARTY, Some(HOME_COACH)).await);
     }
 }

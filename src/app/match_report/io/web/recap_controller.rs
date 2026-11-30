@@ -26,7 +26,7 @@ use crate::app::match_report::ports::ITeamDataPort;
 use crate::app::match_report::ports::TeamInfoDto;
 use crate::app::match_report::use_cases::correction_eligibility_service;
 use crate::app::match_report::use_cases::match_report_access_service::{
-    can_write_report, est_administrateur, is_authorized, load_entry_scope, side_to_validate,
+    can_write_report, est_administrateur, load_entry_scope, may_read_recap, side_to_validate,
     side_to_withdraw, sides_validatable_by, AccesRapportDeps, EntryScope, PorteeRapport,
 };
 use crate::app::match_report::use_cases::publish_match_report_use_case::{
@@ -236,18 +236,12 @@ pub async fn get_recap(
     };
 
     let scope = PorteeRapport::from_source(&source);
-    if !is_authorized(
-        &AccesRapportDeps::from_state(&state),
-        &user,
-        &space_id,
-        &scope,
-    )
-    .await
-    {
+    let deps = AccesRapportDeps::from_state(&state);
+    if !may_read_recap(&deps, &user, &space_id, &scope, is_published).await {
         return StatusCode::FORBIDDEN.into_response();
     }
-    // Le récapitulatif reste lisible aux deux coachs ; publier et corriger
-    // ne s'offrent qu'à qui peut écrire (carte 634). Une erreur cache.
+    // Publié, le récapitulatif se lit par tout coach (carte 685) ; publier et
+    // corriger ne s'offrent qu'à qui peut écrire (carte 634). Une erreur cache.
     let can_write = write_permission(&state, &user, &space_id, &match_report_id, &scope)
         .await
         .unwrap_or(false);
@@ -353,7 +347,10 @@ async fn validation_widget_response(
     }
 }
 
-/// Le rapport, si l'utilisateur a le droit de lire son récapitulatif.
+/// Le rapport, si l'utilisateur a le droit de lire son récapitulatif — la
+/// même règle que la page (carte 685). Un tiers sur un rapport publié reçoit
+/// donc le rechargement, comme les coachs, et non un 403 ; sur un rapport non
+/// publié, le refus reste le sien.
 async fn readable_report(
     state: &AppState,
     user: &User,
@@ -362,7 +359,8 @@ async fn readable_report(
     let mr_state = find_report(state, match_report_id).await?;
     let scope = PorteeRapport::from_report_state(&mr_state)?;
     let deps = AccesRapportDeps::from_state(state);
-    match is_authorized(&deps, user, space_id, &scope).await {
+    let published = mr_state.is_published();
+    match may_read_recap(&deps, user, space_id, &scope, published).await {
         true => Ok(mr_state),
         false => Err(StatusCode::FORBIDDEN),
     }
@@ -1090,6 +1088,7 @@ fn refresh() -> Response {
 mod authorization_tests {
     use super::*;
     use crate::app::match_report::ports::{JourneymanPositionDto, RosterPositionDto, TeamInfoDto};
+    use crate::app::match_report::use_cases::match_report_access_service::is_authorized;
     use crate::app::shared_kernel::bloodbowl::admin_access::FakeAdminAccess;
     use crate::app::shared_kernel::identity::coach_name::CoachName;
     use crate::app::shared_kernel::identity::email::Email;
@@ -1471,6 +1470,98 @@ mod published_by_tests {
         assert!(!html.contains("ms-unpublished-banner"), "{html}");
         let (published, _) = rtp.publish(CoachId::new());
         assert_eq!(RecapSource::from_published(&published).unpublished_by, None);
+    }
+
+    // ── Carte 685 — un tiers lit le rapport publié ──────────────────────────
+
+    /// Le récapitulatif de `source` tel que `build_recap_template` le
+    /// compose, sans ports : les droits d'écriture sont ceux qu'on lui passe.
+    fn recap_of(source: &RecapSource<'_>, can_write: bool, bar: Option<AdminBarVm>) -> String {
+        let routes = AppRoutes::default();
+        let result = MatchResultVm::from_domain(&[], &[], source.summary_title.clone(), None);
+        RecapTemplate {
+            space_id: "space".to_string(),
+            match_report_id: "report".to_string(),
+            is_published: source.published_by.is_some(),
+            can_write,
+            round_context: None,
+            published_by: None,
+            home_banner: build_team_banner(TeamInfoDto::default(), 0, 0),
+            away_banner: build_team_banner(TeamInfoDto::default(), 0, 0),
+            gains_fan: GainsFanVm {
+                home_gain_kpo: 0,
+                away_gain_kpo: 0,
+                home_no_stalling_bonus: false,
+                away_no_stalling_bonus: false,
+                no_stalling_bonus_kpo: NoStallingBonus::AMOUNT_KPO,
+                home_fan_mod: 0,
+                away_fan_mod: 0,
+            },
+            timeline_halves: HalfTimelineVm::all_from_domain(&[], &[]),
+            mvps: vec![],
+            injuries: vec![],
+            performances: vec![],
+            admin_bar: bar,
+            unpublished_banner: None,
+            publish_url: "/publish".to_string(),
+            withdraw_validation_url: "/withdraw".to_string(),
+            validation_widget_url: "/validation".to_string(),
+            back_to_step5_url: "/step5".to_string(),
+            competition_url: "/competition".to_string(),
+            home_team_detail_url: "/team".to_string(),
+            summary_paragraphs: vec![],
+            validation: None,
+            result,
+            app_routes: routes,
+        }
+        .render()
+        .unwrap()
+    }
+
+    /// La zone de correction qu'aurait un coach qui écrit.
+    fn writer_bar() -> Option<AdminBarVm> {
+        let zone = build_correction_zone(
+            &CorrectionEligibility::Eligible,
+            &TeamInfoDto::default(),
+            &TeamInfoDto::default(),
+            "/unpublish".to_string(),
+        );
+        AdminBarVm::build(Some(zone), None)
+    }
+
+    /// Un tiers n'écrit pas et n'administre pas : ni barre, ni « Corriger »,
+    /// ni « Publier », ni bloc de validation — le résultat et le retour aux
+    /// résultats seulement.
+    #[test]
+    fn a_third_party_reads_a_published_recap_without_writing() {
+        let mut rtp = make_rtp();
+        rtp.entry_mode = EntryMode::TeamEntry;
+        let (published, _) = rtp.publish(CoachId::new());
+        let source = RecapSource::from_published(&published);
+        assert!(!source.validates_by_side);
+        let html = recap_of(&source, false, AdminBarVm::build(None, None));
+        for absent in [
+            "ms-admin-bar",
+            "Corriger le rapport",
+            "/unpublish",
+            "Publier",
+        ] {
+            assert!(!html.contains(absent), "{absent} : {html}");
+        }
+        for absent in ["ms-validation", "/validation", "/step5", "/publish"] {
+            assert!(!html.contains(absent), "{absent} : {html}");
+        }
+        assert!(html.contains("Retour aux r&eacute;sultats"), "{html}");
+    }
+
+    /// Le témoin : la même page, pour qui écrit, montre bien « Corriger ».
+    #[test]
+    fn a_writer_sees_the_correction_on_the_same_recap() {
+        let (published, _) = make_rtp().publish(CoachId::new());
+        let source = RecapSource::from_published(&published);
+        let html = recap_of(&source, true, writer_bar());
+        assert!(html.contains("Corriger le rapport"), "{html}");
+        assert!(html.contains("/unpublish"), "{html}");
     }
 }
 

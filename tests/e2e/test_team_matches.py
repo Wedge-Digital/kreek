@@ -16,13 +16,13 @@ base :
 
 - sur la fiche de **son** équipe, il voit les liens de rapport ;
 - sur celle d'une équipe de l'autre appariement — qu'il ne coache pas et contre
-  laquelle il n'a pas joué — il ne les voit pas, là où l'administrateur les voit.
-
-La contre-épreuve n'est pas une politesse : sans elle, le test passerait aussi
-bien si le lien avait disparu pour tout le monde.
+  laquelle il n'a pas joué — il touche le match joué, dont le compte rendu
+  publié se lit par tous depuis la carte 685. Avant elle, il ne le voyait pas.
 
 Prérequis : serveur kreek lancé en dev (BYPASS_AUTH=true) et base seedée.
 """
+
+import re
 
 import pytest
 from playwright.sync_api import Page, expect
@@ -184,12 +184,19 @@ def test_le_coach_de_l_equipe_peut_ouvrir_le_rapport(browser, matchs_ctx):
         contexte.close()
 
 
-def test_un_visiteur_ne_voit_pas_le_lien_du_rapport(browser, matchs_ctx):
-    """Son autre moitié, avec la contre-épreuve qui la rend concluante.
+def test_un_visiteur_atteint_le_rapport_publie(browser, matchs_ctx):
+    """Son autre moitié, retournée par la carte 685.
 
     Sur la fiche d'une équipe qu'il ne coache pas et contre laquelle il n'a pas
-    joué, le membre simple ne voit aucun lien. Sans la vue administrateur, le
-    test passerait aussi bien si le lien avait disparu pour tout le monde.
+    joué, le membre simple touche désormais le match **joué** : son compte rendu
+    est publié, et tout coach le lit. Le lien mène au récapitulatif, adresse
+    que la projection pose à la publication.
+
+    La moitié restrictive — un match en cours ou à venir d'autrui ne mène pas à
+    la saisie — n'est pas observable sur cette fiche : le match à venir y est
+    celui que le coach simple joue lui-même (carte 554). Elle est éprouvée par
+    `test_published_report_reading` et par les tests unitaires des trois
+    listes.
     """
     url = _url(matchs_ctx, matchs_ctx["etrangere"]) + "/matchs"
 
@@ -198,32 +205,18 @@ def test_un_visiteur_ne_voit_pas_le_lien_du_rapport(browser, matchs_ctx):
         vue_tiers = contexte.new_page()
         vue_tiers.goto(url, wait_until="load")
         expect(vue_tiers.locator(".team-matches")).to_be_visible(timeout=10000)
-        expect(vue_tiers.locator(".match-widget")).not_to_have_count(0)
 
-        # **Le match joué, et lui seul.**
-        #
-        # On ne compte plus les liens de la page entière : depuis la carte 554,
-        # le match **à venir** de cette fiche est celui que le coach simple
-        # joue lui-même contre cette équipe, et il a le droit de l'ouvrir. Le
-        # compter ferait échouer le test sur un droit légitime.
-        #
         # Le match de la J2 est le seul qui porte un score, et le seul qui ne
-        # concerne pas le coach simple : c'est celui dont le lien doit manquer.
+        # concerne pas le coach simple.
         joue = vue_tiers.locator(".match-widget").filter(
             has=vue_tiers.locator(".match-score-tds")
         )
         expect(joue).to_have_count(1)
-        expect(joue.locator(".match-widget-link")).to_have_count(0)
+        lien = joue.locator(".match-widget-link")
+        expect(lien).to_have_count(1)
+        expect(lien).to_have_attribute("href", re.compile(r"/recap$"))
     finally:
         contexte.close()
-
-    vue_admin = browser.new_page()
-    try:
-        vue_admin.goto(url, wait_until="load")
-        expect(vue_admin.locator(".team-matches")).to_be_visible(timeout=10000)
-        expect(vue_admin.locator(".match-widget-link")).not_to_have_count(0)
-    finally:
-        vue_admin.close()
 
 
 def test_une_equipe_sans_match_affiche_l_etat_vide(page: Page, matchs_ctx):

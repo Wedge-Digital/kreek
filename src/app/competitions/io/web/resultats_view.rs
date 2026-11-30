@@ -83,6 +83,22 @@ impl ResultAuthorization {
             || self.my_team_ids.contains(home_team_id)
             || self.my_team_ids.contains(away_team_id)
     }
+
+    /// La ligne porte-t-elle son lien (carte 685) ? Un match joué mène au
+    /// compte rendu publié, que tout coach lit ; à venir ou en cours, il mène
+    /// à la saisie, et garde le filtre d'`allows`.
+    pub fn links(&self, row: &PairingDisplayDto) -> bool {
+        is_published_result(&row.match_status) || self.allows(&row.home_team_id, &row.away_team_id)
+    }
+}
+
+/// Un match `completed` est un match dont le compte rendu est publié : la
+/// projection ne pose ce statut qu'à la publication
+/// (`match_report_published_listener`), et la dépublication le ramène à
+/// `in_progress` (`match_report_unpublished_listener`). Son `match_report_url`
+/// vise alors le récapitulatif.
+pub fn is_published_result(match_status: &str) -> bool {
+    match_status == "completed"
 }
 
 /// Calcule l'autorisation de l'utilisateur courant pour la page publique des
@@ -176,7 +192,12 @@ pub fn build_unlinked_match(row: PairingDisplayDto) -> MatchResultatVm {
         my_team_ids: HashSet::new(),
     };
     let reference = row.home_team_id.clone();
-    to_resultat_vm(row, &no_link, Some(&reference), "")
+    // Un match joué porte son lien pour tous (carte 685) : le bloc de « Mes
+    // matchs », lui, n'en porte jamais.
+    MatchResultatVm {
+        report_url: None,
+        ..to_resultat_vm(row, &no_link, Some(&reference), "")
+    }
 }
 
 pub fn build_journees(
@@ -433,6 +454,65 @@ mod tests {
         assert_eq!(vm.outcome, None);
     }
 
+    // ── Carte 685 — le compte rendu publié se lit par tous ──────────────────
+
+    /// Un coach qui ne joue ni A ni B.
+    fn third_party() -> ResultAuthorization {
+        ResultAuthorization {
+            is_admin: false,
+            my_team_ids: HashSet::from(["team-c".to_string()]),
+        }
+    }
+
+    /// Le lien que verrait un tiers sur un match A–B au statut donné.
+    fn third_party_link(statut: &str) -> Option<String> {
+        let mut row = rencontre("A", "B", Some((2, 1)), statut);
+        row.match_report_url = Some("/rapport/recap".to_string());
+        to_resultat_vm(row, &third_party(), None, "01ARZ3NDEKTSV4RRFFQ69G5FAW").report_url
+    }
+
+    #[test]
+    fn a_third_party_links_a_completed_match_to_its_report() {
+        assert_eq!(
+            third_party_link("completed").as_deref(),
+            Some("/rapport/recap")
+        );
+    }
+
+    #[test]
+    fn a_third_party_gets_no_link_on_a_match_in_progress_or_to_come() {
+        assert_eq!(third_party_link("in_progress"), None);
+        assert_eq!(third_party_link("upcoming"), None);
+    }
+
+    #[test]
+    fn only_a_completed_match_is_a_published_result() {
+        assert!(is_published_result("completed"));
+        for statut in ["upcoming", "ready", "in_progress"] {
+            assert!(!is_published_result(statut), "{statut}");
+        }
+    }
+
+    #[test]
+    fn links_follows_allows_outside_a_completed_match() {
+        let coach = ResultAuthorization {
+            is_admin: false,
+            my_team_ids: HashSet::from(["A".to_string()]),
+        };
+        let in_progress = rencontre("A", "B", None, "in_progress");
+        assert!(coach.links(&in_progress));
+        assert!(!third_party().links(&in_progress));
+        assert!(third_party().links(&rencontre("A", "B", Some((1, 0)), "completed")));
+    }
+
+    /// « Mes matchs » : même joué, le bloc ne porte pas de lien.
+    #[test]
+    fn an_unlinked_completed_match_still_has_no_link() {
+        let mut row = rencontre("A", "B", Some((2, 1)), "completed");
+        row.match_report_url = Some("/rapport/recap".to_string());
+        assert_eq!(build_unlinked_match(row).report_url, None);
+    }
+
     #[test]
     fn coach_of_neither_team_is_not_allowed() {
         let authz = ResultAuthorization {
@@ -489,11 +569,7 @@ fn to_resultat_vm(
     let is_in_progress = row.match_status == "in_progress";
     let outcome = reference.and_then(|equipe| issue_pour(&row, equipe, is_completed));
     let round_label = reference.map(|_| row.round_name.clone());
-    let report_url = if authz.allows(&row.home_team_id, &row.away_team_id) {
-        Some(lien_du_rapport(&row, space_id))
-    } else {
-        None
-    };
+    let report_url = authz.links(&row).then(|| lien_du_rapport(&row, space_id));
     MatchResultatVm {
         home_name: row.home_team_name,
         home_roster: row.home_roster_name,
