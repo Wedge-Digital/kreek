@@ -45,6 +45,17 @@ def _open_on_mobile(page: Page, ctx: dict) -> None:
     page.set_viewport_size(MOBILE)
     page.goto(f"{BASE_URL}/app/{ctx['space_id']}/teams/{ctx['team_id']}", wait_until="load")
     expect(page.locator(FIRST_ROW).first).to_be_visible(timeout=10000)
+    # En 390 × 844, le tableau commence sous le bas de l'écran : on l'y ramène,
+    # sans quoi « dans le viewport » et `elementFromPoint` échouent pour une
+    # raison qui n'a rien à voir avec la colonne figée. Posé juste sous
+    # `.mobile-header`, fixe, qui recouvrirait sinon l'en-tête du tableau.
+    page.locator(SCROLL).evaluate(
+        """el => {
+            const header = document.querySelector('.mobile-header');
+            const offset = header ? header.getBoundingClientRect().bottom : 0;
+            window.scrollBy(0, el.getBoundingClientRect().top - offset - 8);
+        }"""
+    )
 
 
 def _scroll_to_the_end(page: Page) -> None:
