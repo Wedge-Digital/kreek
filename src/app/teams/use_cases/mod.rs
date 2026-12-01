@@ -6,6 +6,7 @@ pub mod basket_mutation;
 pub mod buy_staff;
 pub mod change_team_logo;
 pub mod commands;
+pub mod decide_and_append;
 pub mod dismiss_staff;
 pub mod dismiss_team;
 pub mod open_phase_override_use_case;
