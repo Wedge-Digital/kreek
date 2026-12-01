@@ -11,6 +11,7 @@ pub mod mvp_step_controller;
 pub mod pre_match_controller;
 pub mod recap_controller;
 pub mod record_action_controller;
+pub mod season_stats_view;
 pub mod step5_controller;
 pub mod team_pre_match_controller;
 pub mod team_step5_controller;

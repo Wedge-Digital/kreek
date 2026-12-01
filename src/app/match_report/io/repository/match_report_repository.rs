@@ -3,6 +3,9 @@ use crate::app::match_report::domain::match_report_repository_port::{
     EntryModeRow, IMatchReportRepository, MatchActionRow, PairingEntryRow, RepositoryError,
 };
 use crate::app::match_report::domain::match_report_state::{rehydrate, MatchReportState};
+use crate::app::match_report::domain::season_stats_repository_port::{
+    ISeasonStatsRepository, TeamSeasonStatsDto,
+};
 use crate::app::match_report::domain::value_objects::{EntryMode, TeamSide};
 use async_trait::async_trait;
 use sqlx::{PgPool, Row};
@@ -645,6 +648,36 @@ impl IMatchReportRepository for MatchReportRepository {
         .await
         .map_err(RepositoryError::Database)?;
         rows.iter().map(action_row_from).collect()
+    }
+}
+
+#[async_trait]
+impl ISeasonStatsRepository for MatchReportRepository {
+    async fn find_season_team_stats(
+        &self,
+        season_id: &str,
+    ) -> Result<Vec<TeamSeasonStatsDto>, RepositoryError> {
+        let rows = sqlx::query(include_str!("sql/season_team_stats.sql"))
+            .bind(season_id)
+            .fetch_all(&self.pool)
+            .await
+            .map_err(RepositoryError::Database)?;
+        Ok(rows.iter().map(team_season_stats_from).collect())
+    }
+}
+
+/// Une ligne de `season_team_stats.sql`. Les comptes sont des `int` positifs
+/// par construction (des `count`) : la conversion ne perd rien.
+fn team_season_stats_from(r: &sqlx::postgres::PgRow) -> TeamSeasonStatsDto {
+    let count = |column: &str| r.get::<i32, _>(column).max(0) as u32;
+    TeamSeasonStatsDto {
+        team_id: r.get("team_id"),
+        td_for: count("td_for"),
+        td_against: count("td_against"),
+        cas_for: count("cas_for"),
+        cas_against: count("cas_against"),
+        fouls: count("fouls"),
+        passes: count("passes"),
     }
 }
 

@@ -124,10 +124,6 @@ async fn render_full_page(
         "resultats",
         auth_session,
         state,
-        vec![],
-        vec![],
-        vec![],
-        vec![],
     )
     .await
 }

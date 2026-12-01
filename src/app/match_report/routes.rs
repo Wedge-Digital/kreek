@@ -90,6 +90,9 @@ pub mod path {
     /// 659-C).
     pub const MATCH_REPORT_RECAP_VALIDATION: &str =
         "/app/{space_id}/match-report/{match_report_id}/recap/validation";
+    /// Les statistiques d'une saison, en widget (carte 474). `seasons` est un
+    /// segment fixe : il prime sur `{match_report_id}`.
+    pub const SEASON_STATS: &str = "/app/{space_id}/match-report/seasons/{season_id}/stats";
     // ── Impression (épic E16) ─────────────────────────────────────────────
     // `print` est un segment fixe : il prime sur `{match_report_id}`. La
     // seconde équipe est dans le chemin, contrôlée par `space_scope` (carte 594).
@@ -123,6 +126,13 @@ impl Routes {
             team_id,
             other,
         )
+    }
+
+    /// Le widget des statistiques d'une saison (carte 474).
+    pub fn season_stats_widget(&self, space_id: &str, season_id: &str) -> String {
+        path::SEASON_STATS
+            .replace("{space_id}", space_id)
+            .replace("{season_id}", season_id)
     }
 
     pub fn new_match_report(&self, space_id: &str) -> String {
@@ -398,4 +408,16 @@ fn print_url(
     };
     base.replace("{space_id}", space_id)
         .replace("{team_id}", team_id)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn season_stats_widget_bakes_space_and_season_into_the_path() {
+        let url = Routes.season_stats_widget("sp1", "se1");
+
+        assert_eq!(url, "/app/sp1/match-report/seasons/se1/stats");
+    }
 }

@@ -1,0 +1,145 @@
+{# Les statistiques d'une saison (carte 474), chargées par l'onglet
+   Statistiques d'une compétition. #}
+<div class="season-stats" hx-disinherit="*">
+{% if failed %}
+<div class="season-stats-empty card-shadow">
+    Les statistiques sont momentanément indisponibles. Réessayez dans un instant.
+</div>
+{% else if tables.is_empty() %}
+<div class="season-stats-empty card-shadow">
+    Aucun match n'a encore été publié dans cette saison.
+</div>
+{% else %}
+<div class="stats-grid">
+    <div class="stats-table card-shadow">
+        <div class="stats-table-header">
+            <span class="h6-gras">Top Touchdowns</span>
+            <span class="text-tiny text-dark-3">marqués</span>
+        </div>
+        <div class="stats-row stats-row--head">
+            <div>#</div>
+            <div>Coach</div>
+            <div>Équipe</div>
+            <div class="stats-col-center">TDs</div>
+        </div>
+        {% for row in tables.top_tds %}
+        <div class="stats-row">
+            <div class="stats-rank">{{ row.rank }}</div>
+            <div class="stats-coach" title="{{ row.coach }}">{{ row.coach }}</div>
+            <div class="stats-team text-dark-3" title="{{ row.team }}">{{ row.team }}</div>
+            <div class="stats-val">{{ row.value }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="stats-table card-shadow">
+        <div class="stats-table-header">
+            <span class="h6-gras">Top Blessures</span>
+            <span class="text-tiny text-dark-3">infligées</span>
+        </div>
+        <div class="stats-row stats-row--head">
+            <div>#</div>
+            <div>Coach</div>
+            <div>Équipe</div>
+            <div class="stats-col-center">Cas</div>
+        </div>
+        {% for row in tables.top_casualties %}
+        <div class="stats-row">
+            <div class="stats-rank">{{ row.rank }}</div>
+            <div class="stats-coach" title="{{ row.coach }}">{{ row.coach }}</div>
+            <div class="stats-team text-dark-3" title="{{ row.team }}">{{ row.team }}</div>
+            <div class="stats-val">{{ row.value }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="stats-table card-shadow">
+        <div class="stats-table-header stats-table-header--flop">
+            <span class="h6-gras">Flop Touchdowns</span>
+            <span class="text-tiny text-dark-3">encaissés</span>
+        </div>
+        <div class="stats-row stats-row--head">
+            <div>#</div>
+            <div>Coach</div>
+            <div>Équipe</div>
+            <div class="stats-col-center">TDs</div>
+        </div>
+        {% for row in tables.flop_tds %}
+        <div class="stats-row">
+            <div class="stats-rank">{{ row.rank }}</div>
+            <div class="stats-coach" title="{{ row.coach }}">{{ row.coach }}</div>
+            <div class="stats-team text-dark-3" title="{{ row.team }}">{{ row.team }}</div>
+            <div class="stats-val stats-val--flop">{{ row.value }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="stats-table card-shadow">
+        <div class="stats-table-header stats-table-header--flop">
+            <span class="h6-gras">Flop Blessures</span>
+            <span class="text-tiny text-dark-3">encaissées</span>
+        </div>
+        <div class="stats-row stats-row--head">
+            <div>#</div>
+            <div>Coach</div>
+            <div>Équipe</div>
+            <div class="stats-col-center">Cas</div>
+        </div>
+        {% for row in tables.flop_casualties %}
+        <div class="stats-row">
+            <div class="stats-rank">{{ row.rank }}</div>
+            <div class="stats-coach" title="{{ row.coach }}">{{ row.coach }}</div>
+            <div class="stats-team text-dark-3" title="{{ row.team }}">{{ row.team }}</div>
+            <div class="stats-val stats-val--flop">{{ row.value }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="stats-table card-shadow">
+        <div class="stats-table-header">
+            <span class="h6-gras">Top Agressions</span>
+            <span class="text-tiny text-dark-3">commises</span>
+        </div>
+        <div class="stats-row stats-row--head">
+            <div>#</div>
+            <div>Coach</div>
+            <div>Équipe</div>
+            <div class="stats-col-center">Agr</div>
+        </div>
+        {% for row in tables.top_fouls %}
+        <div class="stats-row">
+            <div class="stats-rank">{{ row.rank }}</div>
+            <div class="stats-coach" title="{{ row.coach }}">{{ row.coach }}</div>
+            <div class="stats-team text-dark-3" title="{{ row.team }}">{{ row.team }}</div>
+            <div class="stats-val">{{ row.value }}</div>
+        </div>
+        {% else %}
+        <div class="stats-empty-row">Aucune agression enregistrée.</div>
+        {% endfor %}
+    </div>
+
+    <div class="stats-table card-shadow">
+        <div class="stats-table-header">
+            <span class="h6-gras">Top Passes</span>
+            <span class="text-tiny text-dark-3">réussies</span>
+        </div>
+        <div class="stats-row stats-row--head">
+            <div>#</div>
+            <div>Coach</div>
+            <div>Équipe</div>
+            <div class="stats-col-center">Passes</div>
+        </div>
+        {% for row in tables.top_passes %}
+        <div class="stats-row">
+            <div class="stats-rank">{{ row.rank }}</div>
+            <div class="stats-coach" title="{{ row.coach }}">{{ row.coach }}</div>
+            <div class="stats-team text-dark-3" title="{{ row.team }}">{{ row.team }}</div>
+            <div class="stats-val">{{ row.value }}</div>
+        </div>
+        {% else %}
+        <div class="stats-empty-row">Aucune passe enregistrée.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+</div>

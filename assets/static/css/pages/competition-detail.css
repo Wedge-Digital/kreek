@@ -123,45 +123,6 @@
 .competition-detail .team-card-tv,
 .competition-detail.team-card-tv     { font-weight: 600; color: var(--dark-1); margin-top: 4px; }
 
-/* Stats grid */
-.competition-detail .stats-grid,
-.competition-detail.stats-grid        { display: grid; grid-template-columns: 1fr 1fr; gap: var(--p1); }
-.competition-detail .stats-table,
-.competition-detail.stats-table       { background: var(--white); border-radius: 10px; overflow: hidden; }
-.competition-detail .stats-table-header,
-.competition-detail.stats-table-header { padding: var(--p2); border-bottom: 2px solid var(--dark-5); display: flex; align-items: baseline; gap: 8px; }
-.competition-detail .stats-table-header--flop,
-.competition-detail.stats-table-header--flop { background: rgba(180,30,30,0.04); }
-.competition-detail .stats-row,
-.competition-detail.stats-row {
-  display: grid; grid-template-columns: 28px 1fr 1fr 50px;
-  padding: 10px 16px; gap: 8px; align-items: center;
-  border-bottom: 1px solid var(--dark-6); font-size: var(--text-small);
-}
-.competition-detail .stats-row:last-child,
-.competition-detail.stats-row:last-child  { border-bottom: none; }
-.competition-detail .stats-row:hover,
-.competition-detail.stats-row:hover       { background: var(--dark-6); }
-.competition-detail .stats-row--head,
-.competition-detail.stats-row--head {
-  background: var(--dark-0); color: var(--white);
-  font-size: var(--text-tiny); font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
-}
-.competition-detail .stats-row--head:hover,
-.competition-detail.stats-row--head:hover { background: var(--dark-0); }
-.competition-detail .stats-rank,
-.competition-detail.stats-rank       { color: var(--dark-3); font-weight: 700; text-align: center; }
-.competition-detail .stats-coach,
-.competition-detail.stats-coach      { font-weight: 500; color: var(--dark-1); }
-.competition-detail .stats-team,
-.competition-detail.stats-team       { font-size: var(--text-tiny); }
-.competition-detail .stats-val,
-.competition-detail.stats-val        { text-align: center; font-weight: 700; color: var(--dark-0); }
-.competition-detail .stats-val--flop,
-.competition-detail.stats-val--flop  { color: #b41e1e; }
-.competition-detail .stats-col-center,
-.competition-detail.stats-col-center { text-align: center; }
-
 /* Empty states */
 .competition-detail .tab-empty-state,
 .competition-detail.tab-empty-state {
@@ -307,11 +268,6 @@
   .competition-detail .team-card,.competition-detail.team-card { padding: var(--p1); }
   .competition-detail .team-card-logo,.competition-detail.team-card-logo { width: 64px; height: 64px; }
 
-  /* Statistiques : les deux tableaux côte à côte ne tiennent pas, ils
-     s'empilent. */
-  .competition-detail .stats-grid,.competition-detail.stats-grid { grid-template-columns: 1fr; }
-  .competition-detail .stats-row,.competition-detail.stats-row { grid-template-columns: 24px 1fr 1fr 40px; padding: 8px 10px; gap: 6px; }
-  .competition-detail .stats-table-header,.competition-detail.stats-table-header { padding: 10px var(--p1); }
 
   .competition-detail .comp-header,.competition-detail.comp-header { padding: var(--p1); gap: var(--p1); }
 }

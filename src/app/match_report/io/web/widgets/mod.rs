@@ -8,5 +8,6 @@ pub mod opponent_mvp_widget;
 pub mod opponent_post_match_widget;
 pub mod print_inducements_widget;
 pub mod print_match_sheet_widget;
+pub mod season_stats_widget;
 pub mod temp_player_selector_widget;
 pub mod turn_selector_widget;

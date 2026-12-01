@@ -1,0 +1,46 @@
+/* Widget Statistiques de saison (BC match_report, carte 474) — autonome, pas
+   de dépendance à competition-detail.css, d'où ces règles viennent. */
+
+.season-stats .stats-grid             { display: grid; grid-template-columns: 1fr 1fr; gap: var(--p1); }
+.season-stats .stats-table            { background: var(--white); border-radius: 10px; overflow: hidden; }
+.season-stats .stats-table-header      { padding: var(--p2); border-bottom: 2px solid var(--dark-5); display: flex; align-items: baseline; gap: 8px; }
+.season-stats .stats-table-header--flop      { background: rgba(180,30,30,0.04); }
+.season-stats .stats-row      {
+  display: grid; grid-template-columns: 28px 1fr 1fr 50px;
+  padding: 10px 16px; gap: 8px; align-items: center;
+  border-bottom: 1px solid var(--dark-6); font-size: var(--text-small);
+}
+.season-stats .stats-row:last-child       { border-bottom: none; }
+.season-stats .stats-row:hover            { background: var(--dark-6); }
+.season-stats .stats-row--head      {
+  background: var(--dark-0); color: var(--white);
+  font-size: var(--text-tiny); font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+}
+.season-stats .stats-row--head:hover      { background: var(--dark-0); }
+.season-stats .stats-rank            { color: var(--dark-3); font-weight: 700; text-align: center; }
+.season-stats .stats-coach           { font-weight: 500; color: var(--dark-1); }
+.season-stats .stats-team            { font-size: var(--text-tiny); }
+.season-stats .stats-val             { text-align: center; font-weight: 700; color: var(--dark-0); }
+.season-stats .stats-val--flop       { color: #b41e1e; }
+.season-stats .stats-col-center      { text-align: center; }
+
+/* États vides : la saison entière, ou un seul tableau (agressions, passes). */
+.season-stats .season-stats-empty {
+  background: var(--white); border-radius: 10px; padding: var(--p2);
+  color: var(--dark-3); font-size: var(--text-small); text-align: center;
+}
+.season-stats .stats-empty-row {
+  padding: 10px 16px; color: var(--dark-3); font-size: var(--text-small); text-align: center;
+}
+
+@media (max-width: 768px) {
+  /* Statistiques : les deux tableaux côte à côte ne tiennent pas, ils
+     s'empilent. */
+  .season-stats .stats-grid { grid-template-columns: 1fr; }
+  .season-stats .stats-row { grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) 40px; padding: 8px 10px; gap: 6px; }
+  /* Un nom long se tronque au lieu de pousser la ligne hors de l'écran : la
+     valeur, dernière colonne, reste toujours visible (carte 474). */
+  .season-stats .stats-coach,
+  .season-stats .stats-team { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .season-stats .stats-table-header { padding: 10px var(--p1); }
+}

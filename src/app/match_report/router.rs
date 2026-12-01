@@ -42,6 +42,7 @@ use crate::app::match_report::io::web::widgets::print_inducements_widget::{
 use crate::app::match_report::io::web::widgets::print_match_sheet_widget::{
     get_print_match_sheet, get_print_match_sheet_with,
 };
+use crate::app::match_report::io::web::widgets::season_stats_widget::get_season_stats_widget;
 use crate::app::match_report::io::web::widgets::temp_player_selector_widget::{
     get_temp_players_step3, get_temp_players_step4,
 };
@@ -181,6 +182,9 @@ fn routes_ouvertes() -> Router<AppState> {
             get(new_match_report).post(create_match_report),
         )
         .route(path::MATCH_REPORT_FROM_PAIRING, get(from_pairing))
+        // Les statistiques d'une saison (carte 474) : lecture ouverte à tout
+        // coach connecté de l'espace, comme le compte rendu publié.
+        .route(path::SEASON_STATS, get(get_season_stats_widget))
         .route(path::MATCH_REPORT_RECAP, get(get_recap))
         .route(path::MATCH_REPORT_RECAP_PUBLISH, post(post_publish))
         .route(path::MATCH_REPORT_RECAP_UNPUBLISH, post(post_unpublish))

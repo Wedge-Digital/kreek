@@ -1,4 +1,5 @@
 use crate::app::match_report::domain::match_report_repository_port::IMatchReportRepository;
+use crate::app::match_report::domain::season_stats_repository_port::ISeasonStatsRepository;
 use crate::app::match_report::io::app_events::{
     app_event_publisher, pairing_created_listener, pairing_deleted_listener, pairing_moved_listener,
 };
@@ -15,6 +16,9 @@ use std::sync::Arc;
 #[derive(Clone)]
 pub struct MatchReportContext {
     pub match_report_repo: Arc<dyn IMatchReportRepository>,
+    /// Les statistiques de saison (carte 474) : un port à part, servi par le
+    /// même dépôt.
+    pub season_stats_repo: Arc<dyn ISeasonStatsRepository>,
     pub competition_data: Arc<dyn ICompetitionDataPort>,
     pub team_data: Arc<dyn ITeamDataPort>,
     pub player_data: Arc<dyn IPlayerDataPort>,
@@ -70,6 +74,7 @@ impl MatchReportContext {
     ) -> Self {
         Self {
             match_report_repo: Arc::new(MatchReportRepository::new(pool.clone())),
+            season_stats_repo: Arc::new(MatchReportRepository::new(pool.clone())),
             competition_data,
             team_data,
             player_data,

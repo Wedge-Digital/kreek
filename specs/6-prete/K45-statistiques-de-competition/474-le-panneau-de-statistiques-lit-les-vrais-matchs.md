@@ -301,14 +301,14 @@ classement détaillé se contredisent, c'est la piste.
 
 ## Checklist
 
-- [ ] `match_report` : `sql/season_team_stats.sql`, `TeamSeasonStatsDto`, `ISeasonStatsRepository`, implémentation et injection dans le contexte
-- [ ] `season_stats_view.rs` : `SeasonStatTables`, `StatRow`, la fonction de tri-et-rang, le seuil à 1
-- [ ] Résolution des noms par `ITeamDataPort::find_team_info`, pour les seules équipes affichées, « — » si introuvable
-- [ ] Route, contrôleur et gabarit du widget, racine `.season-stats` + `hx-disinherit="*"`
-- [ ] États vides : un message de saison, un message par tableau agressions / passes
-- [ ] Erreur journalisée, fragment d'erreur et non état vide
-- [ ] `widgets/season-stats.css` inscrite au bundle, style retiré de `competition-detail.css`, troncature mobile
-- [ ] `competitions` : l'onglet accueille le widget, `full_page()` allégé, `mock_*` / `mock_teams` / `TeamCard` / `StatRow` supprimés (consommateurs vérifiés)
-- [ ] Reprise de `be30b878` par copier-coller pour ce qui est repris
-- [ ] Les tests unitaires et d'intégration ci-dessus, un test par fonction nouvelle, fonctions ≤ 20 lignes
+- [x] `match_report` : `sql/season_team_stats.sql`, `TeamSeasonStatsDto`, `ISeasonStatsRepository`, implémentation et injection dans le contexte
+- [x] `season_stats_view.rs` : `SeasonStatTables`, `StatRow`, la fonction de tri-et-rang, le seuil à 1
+- [x] Résolution des noms par `ITeamDataPort::find_team_info`, pour les seules équipes affichées, « — » si introuvable
+- [x] Route, contrôleur et gabarit du widget, racine `.season-stats` + `hx-disinherit="*"`
+- [x] États vides : un message de saison, un message par tableau agressions / passes
+- [x] Erreur journalisée, fragment d'erreur et non état vide
+- [x] `widgets/season-stats.css` inscrite au bundle, style retiré de `competition-detail.css`, troncature mobile
+- [x] `competitions` : l'onglet accueille le widget, `full_page()` allégé, `mock_*` / `mock_teams` / `TeamCard` / `StatRow` supprimés (consommateurs vérifiés)
+- [x] Reprise de `be30b878` par copier-coller pour ce qui est repris
+- [x] Les tests unitaires et d'intégration ci-dessus, un test par fonction nouvelle, fonctions ≤ 20 lignes
 - [ ] `make lint && make test && make check-arch`

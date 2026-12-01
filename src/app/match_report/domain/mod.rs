@@ -8,6 +8,7 @@ pub mod match_report_ready_to_publish;
 pub mod match_report_repository_port;
 pub mod match_report_state;
 pub mod mvp_draw;
+pub mod season_stats_repository_port;
 pub mod team_post_match;
 pub mod team_validation;
 pub mod underdog;

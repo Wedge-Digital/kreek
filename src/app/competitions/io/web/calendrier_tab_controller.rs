@@ -283,10 +283,6 @@ async fn render_full_page(
         "calendrier",
         auth_session,
         state,
-        vec![],
-        vec![],
-        vec![],
-        vec![],
     )
     .await
 }

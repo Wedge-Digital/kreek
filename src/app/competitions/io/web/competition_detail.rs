@@ -11,246 +11,6 @@ use axum::response::{Html, IntoResponse, Response};
 
 use crate::app::shared_kernel::identity::cloudinary;
 use crate::common::initials::initials;
-// ── Mock data structs ─────────────────────────────────────────────────────────
-
-pub struct TeamCard {
-    pub name: String,
-    pub logo: Option<String>,
-    pub roster: String,
-    pub coach: String,
-    pub tv: u32,
-}
-
-pub struct StatRow {
-    pub rank: u32,
-    pub coach: String,
-    pub team: String,
-    pub value: u32,
-}
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
-fn mock_teams() -> Vec<TeamCard> {
-    vec![
-        TeamCard {
-            name: "Les Guerriers du Nord".into(),
-            logo: None,
-            roster: "Nordiques".into(),
-            coach: "CoachAlpha".into(),
-            tv: 1850,
-        },
-        TeamCard {
-            name: "Waaagh! FC".into(),
-            logo: None,
-            roster: "Orques".into(),
-            coach: "WaaghMaster".into(),
-            tv: 1720,
-        },
-        TeamCard {
-            name: "Chaos United".into(),
-            logo: None,
-            roster: "Chaos".into(),
-            coach: "ChaosBoss".into(),
-            tv: 1680,
-        },
-        TeamCard {
-            name: "Elfes Sylvains SC".into(),
-            logo: None,
-            roster: "Elfes Sylvains".into(),
-            coach: "ElveRunner".into(),
-            tv: 1540,
-        },
-        TeamCard {
-            name: "Nains de Fer".into(),
-            logo: None,
-            roster: "Nains".into(),
-            coach: "IronBeard".into(),
-            tv: 1490,
-        },
-        TeamCard {
-            name: "Skavens du Sous-sol".into(),
-            logo: None,
-            roster: "Skavens".into(),
-            coach: "SkavRunner".into(),
-            tv: 1310,
-        },
-        TeamCard {
-            name: "Humains Ordinaires".into(),
-            logo: None,
-            roster: "Humains".into(),
-            coach: "HumanCoach".into(),
-            tv: 1200,
-        },
-        TeamCard {
-            name: "Nécromants XI".into(),
-            logo: None,
-            roster: "Nécromants".into(),
-            coach: "NecroMind".into(),
-            tv: 1050,
-        },
-        TeamCard {
-            name: "Orques Sauvages".into(),
-            logo: None,
-            roster: "Orques Sauvages".into(),
-            coach: "GreenFist".into(),
-            tv: 820,
-        },
-        TeamCard {
-            name: "Halflings United".into(),
-            logo: None,
-            roster: "Halflings".into(),
-            coach: "TinyCoach".into(),
-            tv: 530,
-        },
-        TeamCard {
-            name: "Les Intrépides Chevaliers de la Montagne Éternelle".into(),
-            logo: None,
-            roster: "Bretonniens".into(),
-            coach: "LongNameCoach".into(),
-            tv: 1150,
-        },
-    ]
-}
-
-fn mock_top_tds() -> Vec<StatRow> {
-    vec![
-        StatRow {
-            rank: 1,
-            coach: "CoachAlpha".into(),
-            team: "Les Guerriers du Nord".into(),
-            value: 18,
-        },
-        StatRow {
-            rank: 2,
-            coach: "WaaghMaster".into(),
-            team: "Waaagh! FC".into(),
-            value: 15,
-        },
-        StatRow {
-            rank: 3,
-            coach: "ChaosBoss".into(),
-            team: "Chaos United".into(),
-            value: 12,
-        },
-        StatRow {
-            rank: 4,
-            coach: "ElveRunner".into(),
-            team: "Elfes Sylvains SC".into(),
-            value: 11,
-        },
-        StatRow {
-            rank: 5,
-            coach: "IronBeard".into(),
-            team: "Nains de Fer".into(),
-            value: 9,
-        },
-    ]
-}
-
-fn mock_top_casualties() -> Vec<StatRow> {
-    vec![
-        StatRow {
-            rank: 1,
-            coach: "ChaosBoss".into(),
-            team: "Chaos United".into(),
-            value: 22,
-        },
-        StatRow {
-            rank: 2,
-            coach: "IronBeard".into(),
-            team: "Nains de Fer".into(),
-            value: 19,
-        },
-        StatRow {
-            rank: 3,
-            coach: "WaaghMaster".into(),
-            team: "Waaagh! FC".into(),
-            value: 17,
-        },
-        StatRow {
-            rank: 4,
-            coach: "CoachAlpha".into(),
-            team: "Les Guerriers du Nord".into(),
-            value: 14,
-        },
-        StatRow {
-            rank: 5,
-            coach: "SkavRunner".into(),
-            team: "Skavens du Sous-sol".into(),
-            value: 11,
-        },
-    ]
-}
-
-fn mock_flop_tds() -> Vec<StatRow> {
-    vec![
-        StatRow {
-            rank: 1,
-            coach: "TinyCoach".into(),
-            team: "Halflings United".into(),
-            value: 14,
-        },
-        StatRow {
-            rank: 2,
-            coach: "GreenFist".into(),
-            team: "Orques Sauvages".into(),
-            value: 13,
-        },
-        StatRow {
-            rank: 3,
-            coach: "NecroMind".into(),
-            team: "Nécromants XI".into(),
-            value: 11,
-        },
-        StatRow {
-            rank: 4,
-            coach: "HumanCoach".into(),
-            team: "Humains Ordinaires".into(),
-            value: 9,
-        },
-        StatRow {
-            rank: 5,
-            coach: "SkavRunner".into(),
-            team: "Skavens du Sous-sol".into(),
-            value: 8,
-        },
-    ]
-}
-
-fn mock_flop_casualties() -> Vec<StatRow> {
-    vec![
-        StatRow {
-            rank: 1,
-            coach: "TinyCoach".into(),
-            team: "Halflings United".into(),
-            value: 28,
-        },
-        StatRow {
-            rank: 2,
-            coach: "ElveRunner".into(),
-            team: "Elfes Sylvains SC".into(),
-            value: 21,
-        },
-        StatRow {
-            rank: 3,
-            coach: "NecroMind".into(),
-            team: "Nécromants XI".into(),
-            value: 18,
-        },
-        StatRow {
-            rank: 4,
-            coach: "GreenFist".into(),
-            team: "Orques Sauvages".into(),
-            value: 16,
-        },
-        StatRow {
-            rank: 5,
-            coach: "HumanCoach".into(),
-            team: "Humains Ordinaires".into(),
-            value: 12,
-        },
-    ]
-}
 
 // ── Full-page template ────────────────────────────────────────────────────────
 
@@ -269,11 +29,6 @@ pub struct CompetitionDetailTemplate {
     pub is_admin: bool,
     pub hors_calendrier_interdit: bool,
     pub active_tab: &'static str,
-    // tab content (only one is populated per request)
-    pub top_tds: Vec<StatRow>,
-    pub top_casualties: Vec<StatRow>,
-    pub flop_tds: Vec<StatRow>,
-    pub flop_casualties: Vec<StatRow>,
 }
 
 impl IntoResponse for CompetitionDetailTemplate {
@@ -313,13 +68,14 @@ pub struct TeamsTabTemplate {
     pub season_id: String,
 }
 
+/// L'onglet Statistiques n'accueille que le widget de `match_report`, qui
+/// calcule et rend lui-même les tableaux de la saison (carte 474).
 #[derive(Template)]
 #[template(path = "competition-tab-stats.html")]
 pub struct StatsTabTemplate {
-    pub top_tds: Vec<StatRow>,
-    pub top_casualties: Vec<StatRow>,
-    pub flop_tds: Vec<StatRow>,
-    pub flop_casualties: Vec<StatRow>,
+    pub app_routes: AppRoutes,
+    pub space_id: String,
+    pub season_id: String,
 }
 
 impl IntoResponse for StandingsTabTemplate {
@@ -466,10 +222,6 @@ pub(crate) async fn full_page(
     active_tab: &'static str,
     auth_session: &AuthSession,
     state: &AppState,
-    top_tds: Vec<StatRow>,
-    top_casualties: Vec<StatRow>,
-    flop_tds: Vec<StatRow>,
-    flop_casualties: Vec<StatRow>,
 ) -> Response {
     let is_admin =
         peut_administrer_cette_competition(auth_session, &space_id, &competition_id, state).await;
@@ -486,10 +238,6 @@ pub(crate) async fn full_page(
         hors_calendrier_interdit: pb.hors_calendrier_interdit,
         is_admin,
         active_tab,
-        top_tds,
-        top_casualties,
-        flop_tds,
-        flop_casualties,
     }
     .into_response()
 }
@@ -523,10 +271,6 @@ pub async fn get_competition_detail(
         "standings",
         &auth_session,
         &state,
-        vec![],
-        vec![],
-        vec![],
-        vec![],
     )
     .await
 }
@@ -566,10 +310,6 @@ pub async fn get_tab_standings(
         "standings",
         &auth_session,
         &state,
-        vec![],
-        vec![],
-        vec![],
-        vec![],
     )
     .await
 }
@@ -609,10 +349,6 @@ pub async fn get_tab_detailed_standings(
         "detailed-standings",
         &auth_session,
         &state,
-        vec![],
-        vec![],
-        vec![],
-        vec![],
     )
     .await
 }
@@ -651,10 +387,6 @@ pub async fn get_tab_teams(
         "teams",
         &auth_session,
         &state,
-        vec![],
-        vec![],
-        vec![],
-        vec![],
     )
     .await
 }
@@ -667,10 +399,9 @@ pub async fn get_tab_stats(
 ) -> impl IntoResponse {
     if !crate::web::htmx::veut_la_page_entiere(&headers) {
         return StatsTabTemplate {
-            top_tds: mock_top_tds(),
-            top_casualties: mock_top_casualties(),
-            flop_tds: mock_flop_tds(),
-            flop_casualties: mock_flop_casualties(),
+            app_routes: AppRoutes::default(),
+            space_id,
+            season_id,
         }
         .into_response();
     }
@@ -694,10 +425,6 @@ pub async fn get_tab_stats(
         "stats",
         &auth_session,
         &state,
-        mock_top_tds(),
-        mock_top_casualties(),
-        mock_flop_tds(),
-        mock_flop_casualties(),
     )
     .await
 }
