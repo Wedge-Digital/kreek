@@ -76,10 +76,10 @@ conditions (le widget rendu, un titre visible), pas une durée.
 
 ## Checklist
 
-- [ ] `tests/e2e/test_competition_stats.py`, les quatre scénarios, noms en anglais
-- [ ] `play_match` : `away_sorties`, `home_fouls`, `away_fouls`, `home_passes`, `away_passes`, défaut 0
-- [ ] Le montage décrit ci-dessus, dont le brouillon qui ne compte pas
-- [ ] Le scénario mobile à 390 px, onglet choisi par `.tab-select`
-- [ ] `cliquer_quand_cable`, **aucun `sleep`**, sélecteurs uniques (mode strict)
-- [ ] Entrée dans `tests/impact-map.toml` (`match_report`, `competitions` au moins)
+- [x] `tests/e2e/test_competition_stats.py`, les quatre scénarios, noms en anglais
+- [x] `play_match` : `away_sorties`, `home_fouls`, `away_fouls`, `home_passes`, `away_passes`, défaut 0
+- [x] Le montage décrit ci-dessus, dont le brouillon qui ne compte pas
+- [x] Le scénario mobile à 390 px, onglet choisi par `.tab-select`
+- [x] `cliquer_quand_cable`, **aucun `sleep`**, sélecteurs uniques (mode strict)
+- [x] Entrée dans `tests/impact-map.toml` (`match_report`, `competitions` au moins)
 - [ ] `make e2e` vert

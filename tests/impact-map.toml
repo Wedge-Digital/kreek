@@ -617,6 +617,15 @@
 "test_frozen_jersey_column" = ["players", "teams", "competitions", "references",
                                "team_creation", "ranking", "spaces"]
 
+# Carte 475 — l'onglet Statistiques (`competitions`) accueille le widget des
+# statistiques de saison, calculées et servies par `match_report` ; les noms
+# viennent de `teams` par son port. Publier un match traverse tout le parcours
+# du rapport (`players`, `spp_calculator`), et `build_full_competition` les BCs
+# de la fixture.
+"test_competition_stats" = ["match_report", "competitions", "teams", "players",
+                            "references", "team_creation", "ranking", "spaces",
+                            "spp_calculator"]
+
 # ── Trou de couverture connu ─────────────────────────────────────────────────
 # Le BC `news` n'a qu'une seule couverture e2e, partielle : le widget
 # "Derniers résultats" de l'accueil (`test_accueil_derniers_resultats`, fourni

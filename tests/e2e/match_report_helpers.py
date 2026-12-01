@@ -399,6 +399,11 @@ def play_match(
     home_td=1,
     away_td=0,
     home_sorties=0,
+    away_sorties=0,
+    home_fouls=0,
+    away_fouls=0,
+    home_passes=0,
+    away_passes=0,
     home_gain=50000,
     away_gain=40000,
 ):
@@ -406,25 +411,41 @@ def play_match(
 
     Les tours sont numérotés en continu par équipe ; leur valeur n'a aucune
     incidence sur le classement, seuls comptent le nombre et le type d'actions.
+
+    Chaque camp saisit, dans cet ordre, ses touchdowns, ses sorties, ses
+    agressions puis ses passes (carte 475) — l'ordre d'origine, touchdowns puis
+    sorties, est conservé pour les appelants qui n'en demandaient pas plus.
     """
     mr_id = create_draft(space_id, ctx, round_id, home_team_id, away_team_id)
     ensure_pre_match(space_id, mr_id, ctx, round_id, home_team_id, away_team_id)
     ensure_inducements(space_id, mr_id)
 
-    home_player = first_player_id(mr_id, "home")
-    for turn in range(home_td):
-        record_action_api(space_id, mr_id, "home", home_player, turn=turn + 1, action_type="TOUCHDOWN")
-    for i in range(home_sorties):
-        record_action_api(space_id, mr_id, "home", home_player, turn=home_td + i + 1, action_type="SORTIE")
-
-    if away_td:
-        away_player = first_player_id(mr_id, "away")
-        for turn in range(away_td):
-            record_action_api(space_id, mr_id, "away", away_player, turn=turn + 1, action_type="TOUCHDOWN")
+    record_side_actions(space_id, mr_id, "home", [
+        ("TOUCHDOWN", home_td), ("SORTIE", home_sorties),
+        ("AGRESSION", home_fouls), ("PASSE", home_passes),
+    ])
+    record_side_actions(space_id, mr_id, "away", [
+        ("TOUCHDOWN", away_td), ("SORTIE", away_sorties),
+        ("AGRESSION", away_fouls), ("PASSE", away_passes),
+    ])
 
     post_step5(space_id, mr_id, home_gain=home_gain, away_gain=away_gain)
     publish(space_id, mr_id)
     return mr_id
+
+
+def record_side_actions(space_id, mr_id, side, actions):
+    """Saisit les actions d'un camp, `[(type, nombre), …]`, toutes au nom de
+    son premier joueur, sur des tours numérotés à partir de 1. Un camp sans
+    action n'est pas touché."""
+    if not any(count for _, count in actions):
+        return
+    player = first_player_id(mr_id, side)
+    turn = 0
+    for action_type, count in actions:
+        for _ in range(count):
+            turn += 1
+            record_action_api(space_id, mr_id, side, player, turn=turn, action_type=action_type)
 
 
 def wait_ranking_points(season_id, team_id, timeout_s=20):

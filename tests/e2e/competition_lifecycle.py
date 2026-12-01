@@ -582,6 +582,7 @@ def build_full_competition(
     with_default_bonuses: bool = True,
     deactivated_tiebreaks: list[str] | None = None,
     roster_uids: list[str] | None = None,
+    team_names: list[str] | None = None,
 ) -> dict:
     """Construit une compétition dédiée (pas partagée entre fichiers de test —
     cf. docstring du module) avec `num_teams` équipes auto-enrôlées et
@@ -593,6 +594,9 @@ def build_full_competition(
 
     `roster_uids` impose le roster équipe par équipe, au lieu du cycle sur
     `ROSTERS`. Une entrée `None` laisse le cycle décider pour cette équipe-là.
+
+    `team_names` impose de même le nom équipe par équipe — pour un test qui lit
+    les noms à l'écran, ou qui a besoin d'un nom long (carte 475).
     """
     from db_helpers import query_db
 
@@ -612,11 +616,13 @@ def build_full_competition(
             f"le space (make seed_e2e)"
         )
         imposes = roster_uids or []
+        noms = team_names or []
         team_ids = [
             build_and_submit_team_http(
                 page, space_id, competition["competition_id"],
                 competition["season_id"], coachs[i], roster_index=i,
                 roster_uid=imposes[i] if i < len(imposes) else None,
+                team_name=noms[i] if i < len(noms) else None,
             )
             for i in range(num_teams)
         ]
