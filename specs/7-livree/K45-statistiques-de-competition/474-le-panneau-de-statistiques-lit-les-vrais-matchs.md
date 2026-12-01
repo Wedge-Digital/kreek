@@ -1,7 +1,7 @@
 ---
 id: 474-le-panneau-de-statistiques-lit-les-vrais-matchs
 parent: K45
-status: approved
+status: done
 ---
 
 # `match_report` fournit les statistiques de la saison
@@ -311,4 +311,4 @@ classement détaillé se contredisent, c'est la piste.
 - [x] `competitions` : l'onglet accueille le widget, `full_page()` allégé, `mock_*` / `mock_teams` / `TeamCard` / `StatRow` supprimés (consommateurs vérifiés)
 - [x] Reprise de `be30b878` par copier-coller pour ce qui est repris
 - [x] Les tests unitaires et d'intégration ci-dessus, un test par fonction nouvelle, fonctions ≤ 20 lignes
-- [ ] `make lint && make test && make check-arch`
+- [x] `make lint && make test && make check-arch`

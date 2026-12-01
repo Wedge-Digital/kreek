@@ -1,7 +1,7 @@
 ---
 id: 687-relire-et-retenter-les-gestes-d-inscription-sur-conflit
 parent: K218
-status: approved
+status: done
 ---
 
 # Relire et retenter les gestes d'inscription sur conflit de version

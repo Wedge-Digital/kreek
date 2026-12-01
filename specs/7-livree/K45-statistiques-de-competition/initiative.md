@@ -1,7 +1,7 @@
 ---
 id: K45
 title: "Statistiques d'une compétition — brancher le panneau"
-status: in_progress
+status: done
 conception: docs/specs/statistiques-de-competition/
 ---
 
@@ -20,3 +20,8 @@ Les cartes 474 et 475, réécrites, font foi sur la conception.
 
 - `474-le-panneau-de-statistiques-lit-les-vrais-matchs` — `match_report` fournit les statistiques de la saison
 - `475-les-tests-e2e-du-panneau-de-statistiques` — Les tests E2E du panneau de statistiques
+
+**Livrée le 2026-12-01** : suite e2e complète verte (602 réussis, 7 ignorés),
+après correction du montage de la 475 — le sens d'un match suivait le tirage
+des appariements — et du conflit de version des gestes d'inscription (K218),
+que la même suite avait révélé.

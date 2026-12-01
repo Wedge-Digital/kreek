@@ -1,7 +1,7 @@
 ---
 id: 475-les-tests-e2e-du-panneau-de-statistiques
 parent: K45
-status: approved
+status: done
 ---
 
 # Les tests E2E du panneau de statistiques
@@ -82,4 +82,4 @@ conditions (le widget rendu, un titre visible), pas une durée.
 - [x] Le scénario mobile à 390 px, onglet choisi par `.tab-select`
 - [x] `cliquer_quand_cable`, **aucun `sleep`**, sélecteurs uniques (mode strict)
 - [x] Entrée dans `tests/impact-map.toml` (`match_report`, `competitions` au moins)
-- [ ] `make e2e` vert
+- [x] `make e2e` vert
