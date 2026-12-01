@@ -1,5 +1,13 @@
 # Statistiques d'une compétition — brancher le panneau
 
+> **Révisée le 2026-11-30 — cette conception est dépassée sur deux points.**
+> Les statistiques sont calculées et servies par **`match_report`**, sur ses
+> propres tables (`match_report_proj`, `match_report_actions`), et non par
+> `competitions` ; et le panneau compte **six tableaux** : les quatre ci-dessous,
+> plus Top Agressions et Top Passes, sans flop. Les cartes 474 et 475 de K45
+> (`specs/`) font foi ; ce document garde le raisonnement d'origine sur les
+> tableaux, toujours valable (tri, ex æquo, état vide, sens pour / contre).
+
 **Gabarit :** `src/app/competitions/io/web/templates/competition-tab-stats.html`
 **Carte périmée qu'elle remplace :** `13-mock-data-competition-detail`
 

@@ -6,94 +6,80 @@ status: approved
 
 # Les tests E2E du panneau de statistiques
 
-**Épic :** aucune · **Ordre :** 2 · **Dépend de :** 474  
-**Dépend de** : 474-le-panneau-de-statistiques-lit-les-vrais-matchs
-**Conception :** `docs/specs/statistiques-de-competition/README.md`
+**Épic :** aucune · **Ordre :** 2 · **Dépend de :** 474
+**Conception :** la carte 474 (réécrite le 2026-11-30), qui fait foi
+
+> **Réécrite le 2026-11-30**, avec la 474 : les statistiques sont calculées et
+> servies par `match_report`, en six tableaux ; l'onglet Statistiques de
+> `competitions` accueille son widget.
 
 ## Objectif
 
-`tests/e2e/test_competition_stats.py`. Vérifier dans un navigateur que les
-chiffres affichés sont ceux des rapports publiés — ce qu'aucun test unitaire ne
-voit.
+`tests/e2e/test_competition_stats.py`. Vérifier dans un navigateur que les six
+tableaux de l'onglet Statistiques montrent les chiffres des comptes rendus
+publiés — ce qu'aucun test unitaire ne voit : le widget chargé par l'onglet, la
+requête sur les vraies tables de `match_report`, les noms résolus par le port
+d'équipe.
 
 ## Les scénarios
 
 | Scénario | Ce qu'il prouve |
 |---|---|
-| `test_l_onglet_stats_affiche_les_quatre_tableaux` | le chemin heureux, après swap HTMX |
-| `test_les_valeurs_correspondent_aux_rapports_publies` | **le bout en bout** |
-| `test_une_saison_sans_match_affiche_l_etat_vide` | un seul message, pas quatre |
+| `test_stats_tab_shows_six_tables` | le chemin heureux : l'onglet charge le widget, les six titres sont là |
+| `test_values_match_published_reports` | **le bout en bout** |
+| `test_season_without_match_shows_single_empty_state` | un seul message, aucun tableau |
+| `test_mobile_stats_tables_stack_without_overflow` | à 390 px : une colonne, aucune ligne ne déborde, un nom long tronqué et son nombre visible |
 
 ## Celui qui porte le poids
 
-**`test_les_valeurs_correspondent_aux_rapports_publies`** publie deux rapports
-dont il connaît les chiffres, puis lit les quatre tableaux et compare.
+**`test_values_match_published_reports`** publie des comptes rendus dont il
+connaît les chiffres, puis lit les six tableaux et compare **aux valeurs écrites
+en dur** dans le test — jamais relues en base.
 
-Il traverse tout : le listener de publication qui remplit
-`competition_match_display_proj`, le `UNION ALL` qui recolle domicile et
-extérieur, et les quatre tris.
+Le montage doit contenir :
 
-**Il doit inclure une équipe qui joue une fois à domicile et une fois à
-l'extérieur** — c'est le seul montage où une moitié d'`UNION` oubliée se voit,
-et ce défaut-là donne des totaux exactement divisés par deux, donc plausibles.
+- **une équipe qui joue une fois à domicile et une fois à l'extérieur** — seul
+  montage où une moitié d'`UNION ALL` oubliée se voit, et ce défaut donne des
+  totaux exactement divisés par deux, donc plausibles ;
+- **une équipe qui inflige beaucoup de sorties en encaissant peu**, pour que
+  l'inversion pour / contre la fasse passer d'un tableau à l'autre ;
+- **des sorties des deux camps**, pour éprouver la moitié « extérieur » ;
+- **une équipe sans agression** : absente du Top Agressions (seuil à 1) ;
+- **au moins une passe et une agression** de chaque côté du terrain.
 
-Et **une équipe qui inflige beaucoup en encaissant peu**, pour que l'inversion
-pour/contre la fasse basculer d'un tableau à l'autre.
+Et un compte rendu **non publié** (brouillon, par `create_draft`) qui porte des
+touchdowns : ils ne doivent apparaître nulle part.
+
+## Le montage
+
+- **Une compétition dédiée par module**, par `build_full_competition` : aucune
+  donnée partagée, sans quoi les totaux dépendraient de l'ordre d'exécution.
+- **`play_match`** (`match_report_helpers.py`) publie un compte rendu au score
+  voulu et pose les sorties de l'équipe à domicile (`home_sorties`). Il gagne,
+  **au même modèle**, `away_sorties`, `home_fouls`, `away_fouls`,
+  `home_passes`, `away_passes` (actions `SORTIE`, `AGRESSION`, `PASSE`), valeur
+  par défaut 0 : ses appelants actuels ne changent pas.
+- **Une blessure est une `Sortie`** : le montage n'en pose pas d'autre.
+
+## Le mobile
+
+La navigation mobile mène à cet onglet. Sous 768 px, l'onglet se choisit dans le
+`kreek-select` `.tab-select` (la barre `.tab` est masquée). Le test vérifie,
+après chargement du widget, que `scrollWidth ≤ clientWidth` pour chaque tableau
+et qu'un nom d'équipe long est tronqué sans masquer sa valeur.
 
 ## Le piège de la fenêtre non câblée
 
-L'onglet arrive par swap HTMX. Tout clic qui suit tombe dans la fenêtre où
-l'élément est peint mais pas encore câblé — le clic s'y perd sans requête, sans
-erreur de console, sans rien.
-
-```python
-from htmx_helpers import cliquer_quand_cable
-cliquer_quand_cable(page, '.tab[data-tab="stats"]')
-```
-
-**Aucun `sleep`.** Une durée fixe n'a aucune marge sur une machine chargée — et
-c'est exactement là que la suite échoue.
-
-## Rafraîchissement du 2026-11-30
-
-### Un quatrième scénario : le mobile
-
-| Scénario | Ce qu'il prouve |
-|---|---|
-| `test_mobile_stats_tables_stack_without_overflow` | à 390 px, les quatre tableaux s'empilent, aucune ligne ne déborde (`scrollWidth ≤ clientWidth`), un nom long est tronqué et son nombre reste visible |
-
-La navigation mobile mène désormais à cet onglet ; la conception ne parlait que
-d'ordinateur. Sur mobile, l'onglet se choisit dans le `kreek-select`
-`.tab-select`, pas dans la barre `.tab` (masquée sous 768 px).
-
-### Le montage
-
-- **Une compétition dédiée par module**, par `build_full_competition` : aucune
-  donnée partagée avec les autres tests, sans quoi les totaux dépendraient de
-  l'ordre d'exécution.
-- **Les rapports se publient par `play_match`** (`match_report_helpers.py`), qui
-  pose les touchdowns et, par `home_sorties`, les sorties de l'équipe à domicile.
-  Il lui manque **`away_sorties`** : on l'ajoute, au même modèle — sans lui,
-  l'équipe extérieure ne peut rien infliger et la moitié « extérieur » de l'`UNION`
-  n'est jamais éprouvée sur les blessures.
-- **Une blessure, ici, est une `Sortie`** : `count_casualties` ignore les
-  `Blesse`. Le montage n'en pose donc pas d'autre.
-- **Les valeurs attendues sont écrites en dur** dans le test, à partir des
-  scores qu'il a lui-même joués — jamais relues dans la base.
-
-### Noms des tests
-
-En anglais (règle 18), y compris les trois scénarios ci-dessus :
-`test_stats_tab_shows_four_tables`, `test_values_match_published_reports`,
-`test_season_without_match_shows_single_empty_state`.
+L'onglet et le widget arrivent par swap HTMX. Tout clic qui suit passe par
+`cliquer_quand_cable` (`htmx_helpers.py`). **Aucun `sleep`** : on attend des
+conditions (le widget rendu, un titre visible), pas une durée.
 
 ## Checklist
 
 - [ ] `tests/e2e/test_competition_stats.py`, les quatre scénarios, noms en anglais
-- [ ] `away_sorties` ajouté à `play_match`
-- [ ] Une équipe à domicile **et** à l'extérieur dans le montage, des sorties des deux côtés
-- [ ] Une équipe qui inflige beaucoup et encaisse peu
+- [ ] `play_match` : `away_sorties`, `home_fouls`, `away_fouls`, `home_passes`, `away_passes`, défaut 0
+- [ ] Le montage décrit ci-dessus, dont le brouillon qui ne compte pas
 - [ ] Le scénario mobile à 390 px, onglet choisi par `.tab-select`
-- [ ] `cliquer_quand_cable`, **aucun `sleep`**
-- [ ] Entrée dans `tests/impact-map.toml`
+- [ ] `cliquer_quand_cable`, **aucun `sleep`**, sélecteurs uniques (mode strict)
+- [ ] Entrée dans `tests/impact-map.toml` (`match_report`, `competitions` au moins)
 - [ ] `make e2e` vert
