@@ -18,9 +18,11 @@ import re
 import time
 
 import pytest
+import requests
 from playwright.sync_api import Page, expect
 
 from competition_lifecycle import BASE_URL, build_full_competition
+from db_helpers import query_db
 from htmx_helpers import attendre_cablage, cliquer_quand_cable
 from match_report_helpers import play_match, record_side_actions, start_match
 
@@ -105,9 +107,34 @@ def stats_ctx(browser, space_id):
     )
     teams = dict(zip(letters, full["team_ids"]))
     for round_index, home, away, actions in MATCHES:
-        play_match(space_id, full, full["round_ids"][round_index], teams[home], teams[away], **actions)
+        round_id = full["round_ids"][round_index]
+        _drop_reversed_pairing(space_id, full, round_id, teams[home], teams[away])
+        play_match(space_id, full, round_id, teams[home], teams[away], **actions)
     _leave_a_draft(space_id, full, teams)
     return {**full, "space_id": space_id, "names": names}
+
+
+def _drop_reversed_pairing(space_id, full, round_id, home_id, away_id):
+    """Retire l'appariement du tirage s'il oppose ces deux équipes **à
+    l'envers**. Le compte rendu prend l'orientation de l'appariement existant,
+    pas celle demandée : tiré C (ext.) – A (dom.), M3 inversait les actions des
+    deux camps, et le Top Touchdowns d'A tombait à 3 — selon le tirage, donc
+    une fois sur deux. Retiré, `liberer_les_equipes` laisse le couple libre et
+    le compte rendu naît dans le sens voulu."""
+    reversed_ids = query_db(
+        "SELECT id FROM competition_match_day_pairings "
+        f"WHERE match_day_id = '{round_id}' "
+        f"  AND home_team_id = '{away_id}' AND away_team_id = '{home_id}'"
+    )
+    for pairing_id in reversed_ids:
+        resp = requests.delete(
+            f"{BASE_URL}/app/{space_id}/competitions/{full['competition_id']}/{full['season_id']}"
+            f"/admin/schedule/delete-match",
+            json={"pairing_id": pairing_id.strip()},
+            headers={"Content-Type": "application/json", "HX-Request": "true"},
+            timeout=30,
+        )
+        assert resp.ok, f"delete-match : {resp.status_code}"
 
 
 def _leave_a_draft(space_id, full, teams):
