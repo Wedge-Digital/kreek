@@ -16,7 +16,6 @@ use std::time::Duration;
 
 use crate::app::auth::auth_backend::AuthBackend;
 use crate::app::auth::context::AuthContext;
-use crate::app::auth::routes::path;
 use crate::app::competitions::context::CompetitionsContext;
 use crate::app::news::context::NewsContext;
 use crate::app::players::context::PlayersContext;
@@ -41,7 +40,7 @@ use crate::web::middleware::panic_response::JournalDePanic;
 use crate::web::middleware::request_log::request_log;
 use crate::web::middleware::require_auth::require_auth;
 use axum::middleware::{from_fn, from_fn_with_state};
-use axum::{response::Redirect, routing::get, Router};
+use axum::{routing::get, Router};
 use axum_login::AuthManagerLayerBuilder;
 use clap::Parser;
 use std::sync::Arc;
@@ -731,7 +730,9 @@ pub fn build_router(state: AppState, sessions: AppSessionStore) -> Router {
         ));
 
     let auth_app = Router::new()
-        .route("/", get(|| async { Redirect::to(path::AUTH_LAYOUT) }))
+        // L'aiguillage de `/app` : l'espace du coach s'il est connecté, la page
+        // de connexion sinon. Hors de `protected` : il gère lui-même l'anonyme.
+        .route("/", get(web::app_layout::app_layout))
         .merge(app::auth::router::router())
         .merge(protected)
         // **Sous le journal**, donc à l'intérieur du span de requête : la ligne
