@@ -13,7 +13,9 @@ use crate::web::test_harness::Harnais;
 const COACH: &str = "DevCoach";
 
 async fn connecte(pool: sqlx::PgPool) -> Harnais {
-    crate::cli::seed_e2e::execute(&pool).await.expect("seed e2e");
+    crate::cli::seed_e2e::execute(&pool)
+        .await
+        .expect("seed e2e");
     Harnais::connecte_en_tant_que(pool, COACH).await
 }
 

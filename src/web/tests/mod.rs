@@ -6,7 +6,7 @@ mod test_me_page;
 mod test_menu_administration;
 mod test_persistent_session;
 mod test_realtime_presence;
-mod test_redirection_accueil;
 mod test_realtime_stream;
+mod test_redirection_accueil;
 mod test_statistiques_espace;
 mod test_widget_creation_compte;
