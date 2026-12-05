@@ -35,6 +35,27 @@
   gap: var(--p05);
 }
 
+/* Toute la carte mène à son action (carte 688) : un lien de recouvrement,
+   au-dessus du bloc de match, qui n'a lui-même aucun lien ici. */
+.my-matches .my-matches-match--clickable {
+  position: relative;
+  cursor: pointer;
+}
+.my-matches .my-matches-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 12px;
+}
+.my-matches .my-matches-link:focus-visible {
+  outline: 2px solid var(--main-blue);
+  outline-offset: 2px;
+}
+.my-matches .my-matches-match--clickable:hover .my-matches-card,
+.my-matches .my-matches-match--clickable:active .my-matches-card {
+  background: var(--dark-6);
+}
+
 .my-matches .my-matches-meta {
   display: flex;
   justify-content: space-between;
@@ -48,9 +69,40 @@
   letter-spacing: 0.3px;
 }
 
+/* Le contexte passe à la ligne si la place manque ; la date et la pastille,
+   jamais. */
+.my-matches .my-matches-context {
+  min-width: 0;
+}
+.my-matches .my-matches-meta-end {
+  display: flex;
+  align-items: center;
+  gap: var(--p05);
+  flex-shrink: 0;
+}
+
 .my-matches .my-matches-due {
   color: var(--main-blue);
   white-space: nowrap;
+}
+
+/* La pastille de l'action : pleine pour la saisie, en contour pour « Suivre »,
+   comme les boutons `btn-primary-blue` et `btn-outline` qu'elle remplace. */
+.my-matches .my-matches-chip {
+  padding: 3px 10px;
+  border: 1px solid var(--main-blue);
+  border-radius: 999px;
+  background: var(--main-blue);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.my-matches .my-matches-chip--outline {
+  background: transparent;
+  color: var(--main-blue);
 }
 
 .my-matches .my-matches-card {
@@ -59,11 +111,12 @@
   padding: var(--p1);
 }
 
-/* Le prochain match d'une équipe : le seul qui porte un bouton. */
+/* Le prochain match d'une équipe : le seul qui a une action. */
 .my-matches .my-matches-match--next .my-matches-card {
   border-left: 4px solid var(--main-blue);
 }
 
+/* « Nouveau match » (hors calendrier), sous la liste. */
 .my-matches .my-matches-actions {
   display: flex;
   gap: var(--p05);

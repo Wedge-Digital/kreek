@@ -1,9 +1,11 @@
 {# Les cartes de « Mes matchs » — widget servi par `competitions` (carte 677).
 
    Une carte par match à jouer, dans l'ordre du service (675). Seul le
-   prochain match d'une équipe porte un bouton, et c'est `match_report` qui
-   dit lequel (676). Le bloc de match est le composant partagé, sans lien :
-   c'est le bouton qui mène à la saisie.
+   prochain match d'une équipe a une action, et c'est `match_report` qui dit
+   laquelle (676). Le bloc de match est le composant partagé, sans lien : c'est
+   toute la carte qui mène à l'action, par un lien de recouvrement, et une
+   pastille dit laquelle avant le geste (carte 688). La pastille est
+   décorative : la carte n'a qu'un lien, nommé par son `aria-label`.
 
    La feuille est `pages/my-matches.css`, sous la portée de la page hôte. #}
 {% import "match-widget.html" as widget %}
@@ -12,20 +14,23 @@
   <div class="my-matches-empty">Aucun match à jouer</div>
   {% else %}
   {% for m in matches %}
-  <div class="my-matches-match{% if m.is_next %} my-matches-match--next{% endif %}">
+  <div class="my-matches-match{% if m.is_next %} my-matches-match--next{% endif %}{% if m.action.is_some() %} my-matches-match--clickable{% endif %}">
+    {% if let Some(action) = m.action %}
+    <a class="my-matches-link" href="{{ action.url }}"
+       aria-label="{{ action.label }} : {{ m.block.home_name }} contre {{ m.block.away_name }}"></a>
+    {% endif %}
     <div class="my-matches-meta">
-      <span>{% if m.is_next %}Prochain match · {% endif %}{{ m.context }}</span>
-      {% if let Some(due) = m.due %}<span class="my-matches-due">{{ due }}</span>{% endif %}
+      <span class="my-matches-context">{% if m.is_next %}Prochain match · {% endif %}{{ m.context }}</span>
+      <span class="my-matches-meta-end">
+        {% if let Some(due) = m.due %}<span class="my-matches-due">{{ due }}</span>{% endif %}
+        {% if let Some(action) = m.action %}
+        <span class="my-matches-chip{% if action.outline %} my-matches-chip--outline{% endif %}" aria-hidden="true">{{ action.label }} ›</span>
+        {% endif %}
+      </span>
     </div>
     <div class="my-matches-card">
       {% call widget::match_widget(m.block) %}{% endcall %}
     </div>
-    {% if let Some(action) = m.action %}
-    <div class="my-matches-actions">
-      <a class="btn {% if action.outline %}btn-outline{% else %}btn-primary-blue{% endif %} btn-sm"
-         href="{{ action.url }}">{{ action.label }}</a>
-    </div>
-    {% endif %}
   </div>
   {% endfor %}
   {% endif %}

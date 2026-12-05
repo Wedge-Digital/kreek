@@ -8,11 +8,11 @@ mobile ensemble.
 Scénarios :
 - S1 — Un coach à deux équipes inscrites : le prochain match de chacune porte
        « Commencer », même programmé des semaines à l'avance ; ses autres
-       matchs à jouer n'ont pas de bouton.
+       matchs à jouer sont inertes, sans lien ni pastille.
 - S2 — Il commence l'un d'eux depuis la page et va jusqu'au coup d'envoi ; de
-       retour, le bouton dit « Continuer » et le ramène à l'étape où il s'était
-       arrêté (carte 679).
-- S3 — L'adversaire a commencé en « Je saisis tout » : le bouton dit
+       retour, la carte dit « Continuer » et, touchée sur téléphone, le ramène
+       à l'étape où il s'était arrêté (cartes 679 et 688).
+- S3 — L'adversaire a commencé en « Je saisis tout » : la carte dit
        « Suivre », en contour, et ouvre la lecture seule (`/live`).
 - S4 — L'adversaire a commencé en « Chacun son équipe » : « Continuer » mène
        à l'avant-match du camp du coach.
@@ -44,8 +44,9 @@ d'après-match bloque la suite : aucun scénario ne partage ses équipes.
 dans d'autres compétitions de la suite ; le nom, unique par exécution, ne
 désigne que celles du scénario.
 
-**Les clics** : les boutons d'une carte sont des liens ordinaires, sans
-câblage htmx ; « Nouveau match » et l'onglet mobile sont des `hx-get`, cliqués
+**Les clics** : toute la carte mène à son action par un lien ordinaire, sans
+câblage htmx, et une pastille dit laquelle (carte 688) ; on touche le bloc des
+équipes, jamais la pastille ; « Nouveau match » et l'onglet mobile sont des `hx-get`, cliqués
 par `cliquer_quand_cable_locator`.
 
 Prérequis : `make e2e-server` (port 3211, base kreek_e2e), `make seed_e2e`.
@@ -75,7 +76,7 @@ THIRD = "E2E Coach 10"
 HX = {"HX-Request": "true"}
 FORM = {**HX, "Content-Type": "application/x-www-form-urlencoded"}
 MOBILE = {"width": 390, "height": 844}
-OUTLINE = re.compile(r"\bbtn-outline\b")
+OUTLINE = re.compile(r"\bmy-matches-chip--outline\b")
 ACTIVE = re.compile(r"\bactive\b")
 
 
@@ -250,8 +251,9 @@ def _cards(page: Page, ctx):
     return page.locator(".my-matches-match", has_text=ctx["name"])
 
 
-def _button(card):
-    return card.locator(".my-matches-actions a")
+def _chip(card):
+    """La pastille qui dit l'action de la carte (carte 688)."""
+    return card.locator(".my-matches-chip")
 
 
 def _the_card(page: Page, ctx):
@@ -261,9 +263,19 @@ def _the_card(page: Page, ctx):
 
 
 def _follow(page: Page, card) -> None:
-    """Un bouton de carte est un lien ordinaire : une navigation complète."""
+    """Toute la carte mène à l'action (carte 688) : on touche le centre du bloc
+    des équipes, pas la pastille. Le clic vise la carte entière à ces
+    coordonnées, comme un doigt : c'est le lien de recouvrement qui le reçoit
+    — viser le bloc lui-même, Playwright le refuserait, le lien le couvrant.
+    Le lien est ordinaire : une navigation complète."""
+    teams = card.locator(".my-matches-card").bounding_box()
+    whole = card.bounding_box()
+    centre = {
+        "x": teams["x"] - whole["x"] + teams["width"] / 2,
+        "y": teams["y"] - whole["y"] + teams["height"] / 2,
+    }
     with page.expect_navigation(wait_until="load"):
-        _button(card).click()
+        card.click(position=centre)
 
 
 def _start_from_my_matches(page: Page, space_id, ctx, team_entry: bool) -> str:
@@ -272,7 +284,7 @@ def _start_from_my_matches(page: Page, space_id, ctx, team_entry: bool) -> str:
     mr_id = draft_of_round(ctx["round_ids"][0])
     _open_my_matches(page, space_id)
     card = _the_card(page, ctx)
-    expect(_button(card)).to_have_text("Commencer")
+    expect(_chip(card)).to_have_text("Commencer ›")
     _follow(page, card)
     page.wait_for_url(f"**/match-report/{mr_id}", timeout=10000)
 
@@ -332,11 +344,12 @@ def test_s1_le_prochain_match_de_chaque_equipe_porte_commencer(
         card = nexts.nth(i)
         expect(card).to_contain_text("Prochain match")
         expect(card.locator(".my-matches-due")).to_have_text(f"avant le {due}")
-        expect(_button(card)).to_have_text("Commencer")
+        expect(_chip(card)).to_have_text("Commencer ›")
 
     later = cards.filter(has_text=f"{ctx['name']} · {_round_name(second)}")
     expect(later).to_have_count(len(mine_by_round[second]))
-    expect(later.locator(".my-matches-actions a")).to_have_count(0)
+    expect(later.locator(".my-matches-link")).to_have_count(0)
+    expect(later.locator(".my-matches-chip")).to_have_count(0)
     expect(later.filter(has_text="Prochain match")).to_have_count(0)
 
 
@@ -362,8 +375,8 @@ def _start_and_kick_off(coach: Page, space_id, ctx) -> tuple[str, str]:
 def _continue(coach: Page, space_id, ctx) -> None:
     _open_my_matches(coach, space_id)
     card = _the_card(coach, ctx)
-    expect(_button(card)).to_have_text("Continuer")
-    expect(_button(card)).not_to_have_class(OUTLINE)
+    expect(_chip(card)).to_have_text("Continuer ›")
+    expect(_chip(card)).not_to_have_class(OUTLINE)
     _follow(coach, card)
 
 
@@ -373,7 +386,7 @@ def competition_continuer(scenario):
 
 
 def test_s2_le_match_commence_porte_continuer(coach: Page, space_id, competition_commencer):
-    """Le bouton change, et mène au rapport ; où exactement, c'est le test
+    """L'action change, et mène au rapport ; où exactement, c'est le test
     suivant."""
     mr_id, _ = _start_and_kick_off(coach, space_id, competition_commencer)
     _continue(coach, space_id, competition_commencer)
@@ -381,7 +394,10 @@ def test_s2_le_match_commence_porte_continuer(coach: Page, space_id, competition
 
 
 def test_s2_continuer_ramene_a_l_etape_en_cours(coach: Page, space_id, competition_continuer):
+    """Repris sur téléphone (carte 688) : toucher le bloc des équipes de la
+    carte suffit à retrouver l'étape en cours."""
     mr_id, current_step = _start_and_kick_off(coach, space_id, competition_continuer)
+    coach.set_viewport_size(MOBILE)
     _continue(coach, space_id, competition_continuer)
     assert coach.url == current_step, f"attendu {current_step}, obtenu {coach.url}"
 
@@ -391,7 +407,7 @@ def test_s2_continuer_ramene_a_l_etape_en_cours(coach: Page, space_id, competiti
 def test_s3_suivre_ouvre_la_lecture_seule(coach: Page, space_id, competition_suivre, opponent):
     ctx = competition_suivre
     _open_my_matches(opponent, space_id)
-    expect(_button(_the_card(opponent, ctx))).to_have_text("Commencer")
+    expect(_chip(_the_card(opponent, ctx))).to_have_text("Commencer ›")
 
     mr_id = _start_from_my_matches(coach, space_id, ctx, team_entry=False)
     coach.wait_for_url(f"**/{mr_id}/step2", timeout=10000)
@@ -399,8 +415,8 @@ def test_s3_suivre_ouvre_la_lecture_seule(coach: Page, space_id, competition_sui
 
     _open_my_matches(opponent, space_id)
     card = _the_card(opponent, ctx)
-    expect(_button(card)).to_have_text("Suivre")
-    expect(_button(card)).to_have_class(OUTLINE)
+    expect(_chip(card)).to_have_text("Suivre ›")
+    expect(_chip(card)).to_have_class(OUTLINE)
     _follow(opponent, card)
     assert opponent.url.endswith(f"/match-report/{mr_id}/live"), opponent.url
     expect(opponent.locator(".match-report-live")).to_be_visible(timeout=10000)
@@ -418,8 +434,8 @@ def test_s4_continuer_mene_a_l_avant_match_de_son_camp(
 
     _open_my_matches(opponent, space_id)
     card = _the_card(opponent, ctx)
-    expect(_button(card)).to_have_text("Continuer")
-    expect(_button(card)).not_to_have_class(OUTLINE)
+    expect(_chip(card)).to_have_text("Continuer ›")
+    expect(_chip(card)).not_to_have_class(OUTLINE)
     _follow(opponent, card)
     opponent.wait_for_url(
         f"**/{mr_id}/step2/{_side_of(mr_id, ctx['team_ids'][1])}", timeout=10000

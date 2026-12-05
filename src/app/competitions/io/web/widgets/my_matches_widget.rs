@@ -261,25 +261,52 @@ mod tests {
         assert!(html.contains("hx-disinherit=\"*\""), "{html}");
     }
 
+    /// Carte 688 : toute la carte mène à l'action, par un seul lien, et la
+    /// pastille dit laquelle — en contour pour « Suivre ».
     #[test]
-    fn the_button_is_rendered_and_follow_is_outlined() {
-        let html = render(
-            vec![my_match(true, Some(entry(MatchEntryKind::Follow)))],
-            true,
+    fn the_whole_card_links_to_its_action_and_follow_is_outlined() {
+        let follow = entry(MatchEntryKind::Follow);
+        let url = follow.url.clone();
+        let html = render(vec![my_match(true, Some(follow))], true);
+        assert!(html.contains("my-matches-match--clickable"), "{html}");
+        assert_eq!(html.matches(r#"class="my-matches-link""#).count(), 1);
+        assert!(html.contains(&format!(r#"href="{url}""#)), "{html}");
+        assert!(html.contains(r#"aria-label="Suivre : "#), "{html}");
+        assert!(
+            html.contains("my-matches-chip my-matches-chip--outline"),
+            "{html}"
         );
-        assert!(html.contains("Suivre"), "{html}");
-        assert!(html.contains("btn-outline"), "{html}");
+        assert!(html.contains("Suivre ›"), "{html}");
+        assert!(
+            !html.contains("btn-outline"),
+            "le bouton a disparu : {html}"
+        );
         assert!(html.contains("Prochain match"), "{html}");
     }
 
     #[test]
-    fn a_match_that_is_not_next_has_no_button() {
+    fn start_is_a_filled_chip() {
+        let html = render(
+            vec![my_match(true, Some(entry(MatchEntryKind::Start)))],
+            true,
+        );
+        assert!(
+            html.contains(r#"class="my-matches-chip" aria-hidden="true">Commencer ›"#),
+            "{html}"
+        );
+    }
+
+    #[test]
+    fn a_match_that_is_not_next_is_inert() {
         let html = render(vec![my_match(false, None)], true);
         assert!(
             !html.contains("Commencer") && !html.contains("Suivre"),
             "{html}"
         );
         assert!(!html.contains("Prochain match"), "{html}");
+        assert!(!html.contains("my-matches-link"), "{html}");
+        assert!(!html.contains("my-matches-match--clickable"), "{html}");
+        assert!(!html.contains("my-matches-chip"), "{html}");
     }
 
     #[test]
