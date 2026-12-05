@@ -162,15 +162,27 @@
 .competition-detail.cal-row-link              { position: absolute; inset: 0; }
 
 .competition-detail .cal-team,
-.competition-detail.cal-team       { display: flex; align-items: center; gap: 8px; }
+.competition-detail.cal-team       { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .competition-detail .cal-team-home,
 .competition-detail.cal-team-home  { justify-content: flex-start; }
 .competition-detail .cal-team-away,
 .competition-detail.cal-team-away  { justify-content: flex-end; }
 .competition-detail .cal-team-name,
 .competition-detail.cal-team-name  { font-size: var(--text-small); font-weight: 500; color: var(--dark-1); }
-.competition-detail .cal-team-away .cal-team-name,
-.competition-detail.cal-team-away .cal-team-name { text-align: right; }
+
+/* Roster · coach sous le nom (carte 689). `min-width: 0` laisse le bloc rétrécir
+   dans sa colonne de grille : sans lui, un nom long repousserait le « VS ». Nom
+   et sous-ligne se tronquent alors sur une ligne. */
+.competition-detail .cal-team-info,
+.competition-detail.cal-team-info  { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.competition-detail .cal-team-name,
+.competition-detail.cal-team-name,
+.competition-detail .cal-team-sub,
+.competition-detail.cal-team-sub   { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.competition-detail .cal-team-sub,
+.competition-detail.cal-team-sub   { font-size: var(--text-tiny); color: var(--dark-3); }
+.competition-detail .cal-team-away .cal-team-info,
+.competition-detail.cal-team-away .cal-team-info { text-align: right; }
 
 .competition-detail .cal-logo,
 .competition-detail.cal-logo           { width: 36px; height: 36px; border-radius: 6px; flex-shrink: 0; }

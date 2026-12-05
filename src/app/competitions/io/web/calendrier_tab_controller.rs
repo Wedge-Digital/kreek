@@ -23,9 +23,15 @@ pub struct TabCursorQuery {
 
 pub struct MatchCalendrierVm {
     pub home_name: String,
+    /// Roster et coach, rendus « Humains · Alice » sous le nom de l'équipe,
+    /// comme dans l'onglet Résultats (carte 689).
+    pub home_roster: String,
+    pub home_coach: String,
     pub home_logo: Option<String>,
     pub home_initials: String,
     pub away_name: String,
+    pub away_roster: String,
+    pub away_coach: String,
     pub away_logo: Option<String>,
     pub away_initials: String,
     /// Lien vers la saisie du rapport de match du pairing, quand l'utilisateur
@@ -245,9 +251,13 @@ fn to_calendrier_vm(
     MatchCalendrierVm {
         report_url,
         home_name: row.home_team_name,
+        home_roster: row.home_roster_name,
+        home_coach: row.home_coach_name,
         home_logo: row.home_logo_url,
         home_initials: row.home_initials,
         away_name: row.away_team_name,
+        away_roster: row.away_roster_name,
+        away_coach: row.away_coach_name,
         away_logo: row.away_logo_url,
         away_initials: row.away_initials,
     }
@@ -361,6 +371,62 @@ mod tests {
         let vm = to_calendrier_vm(sample_row(), "space-1", &coach_of(&["team-c"]));
 
         assert_eq!(vm.report_url, None);
+    }
+
+    /// Carte 689 : sous chaque équipe, son roster et son coach.
+    #[test]
+    fn each_team_shows_its_roster_and_its_coach() {
+        let vm = to_calendrier_vm(sample_row(), "space-1", &coach_of(&["team-c"]));
+        let html = CalendrierTabTemplate {
+            app_routes: AppRoutes::default(),
+            space_id: "space-1".to_string(),
+            competition_id: "comp-1".to_string(),
+            season_id: "season-1".to_string(),
+            journees: vec![JourneeCalendrierVm {
+                label: "Journée 1".to_string(),
+                date_range: String::new(),
+                match_count: 1,
+                matches: vec![vm],
+            }],
+            next_cursor: None,
+            is_initial: true,
+        }
+        .render()
+        .expect("le calendrier se rend");
+
+        assert!(html.contains("Humains · Alice"), "{html}");
+        assert!(html.contains("Orques · Bob"), "{html}");
+        assert_eq!(html.matches(r#"class="cal-team-sub""#).count(), 2);
+    }
+
+    /// Un coach sans nom (carte K190) : le roster seul, sans séparateur orphelin.
+    #[test]
+    fn a_team_without_coach_name_shows_its_roster_alone() {
+        let mut row = sample_row();
+        row.home_coach_name = String::new();
+        let vm = to_calendrier_vm(row, "space-1", &coach_of(&["team-c"]));
+        let html = CalendrierTabTemplate {
+            app_routes: AppRoutes::default(),
+            space_id: "space-1".to_string(),
+            competition_id: "comp-1".to_string(),
+            season_id: "season-1".to_string(),
+            journees: vec![JourneeCalendrierVm {
+                label: "Journée 1".to_string(),
+                date_range: String::new(),
+                match_count: 1,
+                matches: vec![vm],
+            }],
+            next_cursor: None,
+            is_initial: true,
+        }
+        .render()
+        .expect("le calendrier se rend");
+
+        assert!(
+            html.contains(r#"<div class="cal-team-sub">Humains</div>"#),
+            "{html}"
+        );
+        assert!(html.contains("Orques · Bob"), "{html}");
     }
 
     #[test]

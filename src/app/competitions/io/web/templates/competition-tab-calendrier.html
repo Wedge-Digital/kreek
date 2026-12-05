@@ -25,7 +25,10 @@
             {% else %}
             <div class="cal-logo cal-logo--initials">{{ m.home_initials }}</div>
             {% endif %}
-            <div class="cal-team-name">{{ m.home_name }}</div>
+            <div class="cal-team-info">
+                <div class="cal-team-name">{{ m.home_name }}</div>
+                <div class="cal-team-sub">{{ m.home_roster }}{% if !m.home_coach.is_empty() %} · {{ m.home_coach }}{% endif %}</div>
+            </div>
         </div>
 
         <div class="cal-center">
@@ -33,7 +36,10 @@
         </div>
 
         <div class="cal-team cal-team-away">
-            <div class="cal-team-name">{{ m.away_name }}</div>
+            <div class="cal-team-info">
+                <div class="cal-team-name">{{ m.away_name }}</div>
+                <div class="cal-team-sub">{{ m.away_roster }}{% if !m.away_coach.is_empty() %} · {{ m.away_coach }}{% endif %}</div>
+            </div>
             {% if let Some(logo) = m.away_logo %}
             <img src="{{ logo }}" class="cal-logo cal-logo--img" alt="{{ m.away_name }}">
             {% else %}

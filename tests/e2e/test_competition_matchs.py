@@ -8,6 +8,8 @@ Les scénarios testés ici couvrent :
 - R1, R8  : onglet Résultats (clic + URL directe)
 - C1, C6  : onglet Calendrier (clic + URL directe)
 - C7      : une ligne du calendrier démarre le match (« Qui saisit ? », carte 633)
+- C8      : chaque équipe montre son roster et son coach, sur ordinateur comme
+            sur téléphone (carte 689)
 
 Les scénarios de scroll (R6/R7/C5) et de données spécifiques (R2–R5, C2–C4)
 sont couverts unitairement dans les controllers Rust (format_date_range, etc.)
@@ -24,6 +26,8 @@ from playwright.sync_api import Page, expect
 from e2e_env import BASE_URL
 
 FAKE_LOGO_URL = "https://res.cloudinary.com/demo/image/upload/v1/sample.jpg"
+DESKTOP = {"width": 1280, "height": 900}
+MOBILE = {"width": 390, "height": 844}
 
 
 # ── Helpers ────────────────────────────────────────────────────────────────────
@@ -269,3 +273,37 @@ def test_c7_clic_ligne_calendrier_ouvre_la_saisie_du_rapport(
         page.get_by_role("button", name="Commencer").click()
 
     expect(page).to_have_url(re.compile(r"/match-report/[^/]+/step2$"))
+
+
+# ── Onglet Calendrier — qui joue quelle équipe (carte 689) ────────────────────
+
+
+@pytest.mark.parametrize("viewport", [DESKTOP, MOBILE], ids=["ordinateur", "telephone"])
+def test_c8_chaque_equipe_montre_son_roster_et_son_coach(
+    page: Page, paired_competition, viewport, console_errors
+):
+    """C8 — Sous le nom de chaque équipe, « roster · coach », comme dans
+    Résultats ; visible aussi sur téléphone, sans repousser le « VS ».
+
+    Le coach est facultatif ici : les équipes de la suite sont créées avec un
+    nom de coach vide (carte K190, `build_and_submit_team_http`), et la ligne
+    ne montre alors que le roster. Le rendu « Humains · Alice » est éprouvé par
+    le test unitaire de `calendrier_tab_controller`."""
+    page.set_viewport_size(viewport)
+    page.goto(f"{_detail_url(BASE_URL, paired_competition)}/calendrier", wait_until="load")
+
+    row = page.locator("#calendrier-list .cal-row").first
+    expect(row).to_be_visible(timeout=10000)
+    for side in ("home", "away"):
+        sub = row.locator(f".cal-team-{side} .cal-team-sub")
+        expect(sub).to_be_visible()
+        # Le roster, puis « · coach » quand le coach a un nom — jamais un
+        # séparateur orphelin.
+        expect(sub).to_have_text(re.compile(r"^\S[^·]*\S( · \S.*\S)?$"))
+
+    # La sous-ligne tient dans sa colonne : le « VS » reste entre les deux équipes.
+    vs = row.locator(".cal-vs").bounding_box()
+    home = row.locator(".cal-team-home").bounding_box()
+    away = row.locator(".cal-team-away").bounding_box()
+    assert home["x"] + home["width"] <= vs["x"] + 1, (home, vs)
+    assert vs["x"] + vs["width"] <= away["x"] + 1, (vs, away)

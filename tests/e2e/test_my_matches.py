@@ -520,5 +520,9 @@ def test_s6_l_onglet_mobile_matchs_ouvre_la_page(
         expect(coach.locator(".my-matches .h3-gras")).to_have_text("Mes matchs")
         expect(coach.locator(".my-matches-list")).to_be_visible(timeout=15000)
         expect(_the_card(coach, competition_mobile)).to_be_visible()
+        # Carte 689 : roster · coach reste visible sur téléphone.
+        expect(
+            _the_card(coach, competition_mobile).locator(".match-team-sub").first
+        ).to_be_visible()
         expect(_new_match(coach)).to_have_count(1 if allowed else 0)
         expect(_matches_tab(coach)).to_have_class(ACTIVE, timeout=10000)

@@ -49,7 +49,7 @@
   position: absolute; inset: 0;
 }
 
-.match-widget .match-side { display: flex; align-items: center; gap: 10px; }
+.match-widget .match-side { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .match-widget .match-side--away { justify-content: flex-end; }
 
 .match-widget .match-team-logo-sm { width: 72px; height: 72px; border-radius: 10px; background: var(--dark-5); flex-shrink: 0; overflow: hidden; }
@@ -60,7 +60,7 @@
   background: linear-gradient(135deg, var(--dark-2) 0%, var(--dark-3) 100%);
 }
 
-.match-widget .match-team-info { display: flex; flex-direction: column; gap: 2px; }
+.match-widget .match-team-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .match-widget .match-team-info--right { text-align: right; }
 .match-widget .match-team-name { font-size: var(--text-small); font-weight: 600; color: var(--dark-1); }
 .match-widget .match-team-sub { font-size: var(--text-tiny); color: var(--dark-3); }
@@ -111,7 +111,11 @@
   .match-widget .match-team-logo-sm { width: 36px; height: 36px; border-radius: 6px; }
   .match-widget .match-team-logo-sm--initials { font-size: 11px; }
   .match-widget .match-team-name { font-size: 13px; }
-  .match-widget .match-team-sub { display: none; }
+  /* Roster · coach reste visible sur téléphone (carte 689) : c'est par lui
+     qu'on sait qui contacter. Nom et sous-ligne se tronquent sur une ligne
+     plutôt que de repousser le score. */
+  .match-widget .match-team-name,
+  .match-widget .match-team-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .match-widget .match-side { gap: 6px; }
   .match-widget .match-score-num { font-size: 15px; min-width: 14px; }
   .match-widget .match-score-cas { display: none; }
