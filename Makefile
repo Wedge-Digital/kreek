@@ -40,7 +40,7 @@ PROD_PROFILE  := remote.prod
 PROD_ENV_FILE := .env.$(PROD_PROFILE)
 
 .PHONY: install dev dev-demo e2e-server test test-files test-quality e2e test-impacted all_tests audit migrate migration prepare_db reset_db reset_test_db init_db \
-        load_data create_remote_db init_remote_data init_remote_db init_remote_demo_db init_remote_prod_db import_prod_db backup_prod_db load_dump seed_accounts seed_e2e init_e2e_db reset_e2e_db lint fix_lint typecheck check-arch arch dup coverage analyze help
+        load_data create_remote_db init_remote_data init_remote_db init_remote_demo_db init_remote_prod_db import_prod_db import_prod_to_demo backup_prod_db load_dump seed_accounts seed_e2e init_e2e_db reset_e2e_db lint fix_lint typecheck check-arch arch dup coverage analyze help
 
 # ── Aide ──────────────────────────────────────────────────────────────────────
 #
@@ -265,6 +265,17 @@ reset_db: ## Remet la base à zéro (sqlx database reset)
 import_prod_db: ## Recopie la production dans une base locale — détruit la cible, refuse toute cible distante (TARGET_PROFILE=test, YES=1)
 	@SOURCE_PROFILE="$(SOURCE_PROFILE)" TARGET_PROFILE="$(TARGET_PROFILE)" YES="$(YES)" \
 	 bash scripts/import_prod_db.sh
+
+# Sauvegarde la démo dans dumps/, puis la remplace par la production, adresses anonymisées
+# sauf celles de GARDER_EMAILS. Seule cible qui écrive la production ailleurs
+# qu'en local : voir l'en-tête du script pour ses gardes. Redémarrer la démo
+# ensuite — son binaire applique ses migrations au démarrage.
+#
+#   make import_prod_to_demo GARDER_EMAILS=moi@exemple.fr
+#   make import_prod_to_demo GARDER_EMAILS=a@x.fr,b@y.fr GARDER_DUMP=1
+import_prod_to_demo: ## Sauvegarde puis remplace la démo distante par la production, e-mails anonymisés (GARDER_EMAILS=…, GARDER_DUMP=1)
+	@GARDER_EMAILS="$(GARDER_EMAILS)" GARDER_DUMP="$(GARDER_DUMP)" \
+	 bash scripts/import_prod_to_demo.sh
 
 # Sauvegarde la production dans `dumps/` — le même dump qu'`import_prod_db`,
 # sans restauration. Lecture seule sur la source, donc ni garde ni question.
