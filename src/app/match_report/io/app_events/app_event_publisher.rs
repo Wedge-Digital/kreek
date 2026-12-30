@@ -773,7 +773,9 @@ fn build_unpublished_payload(rtp: &MatchReportReadyToPublish) -> MatchReportUnpu
     }
 }
 
-fn build_published_payload(p: &MatchReportPublished) -> MatchReportPublishedPayload {
+/// Public pour la migration `m009` : la reconstruction du classement repart du
+/// payload que le listener a reçu, et non d'une seconde traduction du rapport.
+pub fn build_published_payload(p: &MatchReportPublished) -> MatchReportPublishedPayload {
     MatchReportPublishedPayload {
         match_report_id: p.id.to_string(),
         space_id: p.space_id.to_string(),

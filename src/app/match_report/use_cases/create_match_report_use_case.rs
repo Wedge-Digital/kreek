@@ -302,6 +302,14 @@ mod tests {
         ) -> Result<Vec<MatchActionRow>, RepositoryError> {
             Ok(vec![])
         }
+
+        async fn has_later_published_match(
+            &self,
+            _: &str,
+            _: &str,
+        ) -> Result<bool, RepositoryError> {
+            Ok(false)
+        }
     }
 
     fn sample_cmd(origin: MatchReportOrigin) -> CreateMatchReportCommand {

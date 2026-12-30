@@ -394,6 +394,10 @@ pub enum CorrectionBlocker {
     SppAlreadySpent { side: TeamSide },
     /// Ce camp a quitté la phase d'amélioration des joueurs.
     PhaseAdvanced { side: TeamSide },
+    /// Ce camp a un match publié après celui-ci dans la saison. Le classement
+    /// est cumulatif et ne sait retirer que le dernier match d'une équipe :
+    /// corriger celui-ci compterait deux fois le match retiré.
+    LaterMatchPublished { side: TeamSide },
     /// Une des consultations nécessaires au verdict n'a pas abouti. On échoue
     /// fermé : autoriser une correction qui aurait dû être refusée laisserait
     /// des données incohérentes, alors qu'un refus indu ne fait que retarder.

@@ -205,6 +205,10 @@ fn blocked_reason_for(
             "{} a validé sa phase d'amélioration. Le rapport n'est plus corrigeable.",
             team_name(side)
         ),
+        CorrectionBlocker::LaterMatchPublished { side } => format!(
+            "{} a publié un match plus récent dans cette saison. Le rapport n'est plus corrigeable.",
+            team_name(side)
+        ),
         // Aucun camp désigné : la vérification elle-même n'a pas abouti.
         CorrectionBlocker::EligibilityUnknown => {
             "Impossible de vérifier si ce rapport est corrigeable pour le moment.".to_string()
@@ -262,6 +266,19 @@ mod correction_zone_tests {
         let reason = vm.blocked_reason.unwrap();
         assert!(reason.starts_with("Orcs de Karak"), "obtenu : {reason}");
         assert!(reason.contains("phase d'amélioration"));
+    }
+
+    #[test]
+    fn a_later_match_names_the_team_that_published_it() {
+        let vm = build(CorrectionEligibility::Blocked(
+            CorrectionBlocker::LaterMatchPublished {
+                side: TeamSide::Away,
+            },
+        ));
+        assert!(!vm.can_correct);
+        let reason = vm.blocked_reason.unwrap();
+        assert!(reason.starts_with("Bone Crushers"), "obtenu : {reason}");
+        assert!(reason.contains("match plus récent"));
     }
 
     /// Une éligibilité indéterminée ne désigne aucun camp : le message ne doit

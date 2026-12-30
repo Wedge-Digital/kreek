@@ -226,6 +226,12 @@ impl fmt::Display for DomainError {
                         "correction impossible : une équipe a quitté la phase d'amélioration"
                     )
                 }
+                CorrectionBlocker::LaterMatchPublished { .. } => {
+                    write!(
+                        f,
+                        "correction impossible : une équipe a publié un match plus récent"
+                    )
+                }
                 CorrectionBlocker::EligibilityUnknown => {
                     write!(
                         f,

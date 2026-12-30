@@ -360,7 +360,7 @@ impl IRankingRepository for PgRankingRepository {
 ///
 /// Extraite plutôt que dupliquée : les dix-huit colonnes se modifient ensemble,
 /// et deux copies divergeraient le jour où l'une gagne une colonne.
-async fn insert_line_in_tx(
+pub async fn insert_line_in_tx(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     line: &RankingLine,
 ) -> Result<(), RankingRepositoryError> {

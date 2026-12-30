@@ -660,14 +660,13 @@ async fn build_correction_zone_for(
         return blocked_zone(space_id, match_report_id);
     };
 
-    let eligibility = correction_eligibility_service::evaluate(
-        &home_id,
-        &away_id,
-        &mr_id,
-        state.match_report.team_data.as_ref(),
-        state.match_report.player_data.as_ref(),
-    )
-    .await;
+    let sources = correction_eligibility_service::EligibilitySources {
+        team_data: state.match_report.team_data.as_ref(),
+        player_data: state.match_report.player_data.as_ref(),
+        repo: state.match_report.match_report_repo.as_ref(),
+    };
+    let eligibility =
+        correction_eligibility_service::evaluate(&home_id, &away_id, &mr_id, &sources).await;
 
     let (home_info, away_info) = tokio::join!(
         state

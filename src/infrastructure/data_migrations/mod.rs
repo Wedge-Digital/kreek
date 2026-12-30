@@ -65,6 +65,7 @@ pub mod m005_gblr_j11;
 pub mod m006_blessures_persistantes;
 pub mod m007_solde_spp;
 pub mod m008_recompute_team_values;
+pub mod m009_broken_ranking_chains;
 
 /// Le registre, dans son ordre d'exécution.
 ///
@@ -85,6 +86,10 @@ fn registre() -> Vec<Box<dyn DataMigration>> {
         // retenter. En dernier, pour sommer des valeurs joueurs que toutes les
         // migrations précédentes ont déjà corrigées.
         Box::new(m008_recompute_team_values::RecomputeTeamValues),
+        // Carte 690 : refait les lignes de classement comptées deux fois par
+        // une correction faite après un match plus récent. Indépendante des
+        // précédentes, qui ne touchent pas au classement.
+        Box::new(m009_broken_ranking_chains::RebuildBrokenRankingChains),
     ]
 }
 

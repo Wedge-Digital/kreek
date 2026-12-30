@@ -164,4 +164,23 @@ pub trait IMatchReportRepository: Send + Sync {
         &self,
         match_report_id: &str,
     ) -> Result<Vec<MatchActionRow>, RepositoryError>;
+
+    /// Cette équipe a-t-elle, dans la saison du rapport, un **autre** rapport
+    /// publié **après** lui ?
+    ///
+    /// Le classement est cumulatif : chaque ligne porte les totaux de l'équipe
+    /// après le match. Dépublier un rapport efface ses lignes en supposant
+    /// qu'elles sont les dernières de chaque équipe — un match publié depuis
+    /// garderait dans ses totaux le match retiré, et la republication le
+    /// compterait deux fois. C'est ce qui a gonflé le classement des Crânes
+    /// Sanglants à Libourne.
+    ///
+    /// « Après » se lit sur la **dernière** publication de chaque rapport : un
+    /// rapport corrigé puis republié prend la place de son dernier envoi, comme
+    /// sa ligne de classement.
+    async fn has_later_published_match(
+        &self,
+        team_id: &str,
+        match_report_id: &str,
+    ) -> Result<bool, RepositoryError>;
 }

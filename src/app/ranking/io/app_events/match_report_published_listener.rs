@@ -56,23 +56,45 @@ async fn handle_published(
     repo: &dyn crate::app::ranking::ports::IRankingRepository,
     competition_port: &dyn IRankingCompetitionPort,
 ) {
-    let Ok(competition_id) = CompetitionId::try_new(&payload.competition_id) else {
+    let Some(cmd) = command_from_payload(payload) else {
         return;
+    };
+    let match_report_id = cmd.match_report_id.clone();
+
+    if let Err(e) = record_match_ranking_use_case::execute(cmd, repo, competition_port).await {
+        tracing::error!(
+            "ranking::match_report_published_listener: échec pour {}: {e:?}",
+            match_report_id
+        );
+    }
+}
+
+/// La commande d'enregistrement tirée d'un rapport publié, `None` si un
+/// identifiant est illisible.
+///
+/// Publique pour la migration `m009` : la reconstruction du classement compte
+/// sorties, agressions et passes avec ce même code, sans quoi elle pourrait
+/// diverger de ce que le listener écrit.
+pub fn command_from_payload(
+    payload: crate::app::shared_kernel::app_events::match_report_app_events::MatchReportPublishedPayload,
+) -> Option<RecordMatchRankingCommand> {
+    let Ok(competition_id) = CompetitionId::try_new(&payload.competition_id) else {
+        return None;
     };
     let Ok(season_id) = SeasonId::try_new(&payload.season_id) else {
-        return;
+        return None;
     };
     let Ok(round_id) = RoundId::try_new(&payload.round_id) else {
-        return;
+        return None;
     };
     let Ok(match_report_id) = MatchReportId::try_new(&payload.match_report_id) else {
-        return;
+        return None;
     };
     let Ok(home_team_id) = TeamId::try_new(&payload.home_team_id) else {
-        return;
+        return None;
     };
     let Ok(away_team_id) = TeamId::try_new(&payload.away_team_id) else {
-        return;
+        return None;
     };
 
     let cmd = RecordMatchRankingCommand {
@@ -96,13 +118,7 @@ async fn handle_published(
         },
         published_at: payload.published_at,
     };
-
-    if let Err(e) = record_match_ranking_use_case::execute(cmd, repo, competition_port).await {
-        tracing::error!(
-            "ranking::match_report_published_listener: échec pour {}: {e:?}",
-            match_report_id
-        );
-    }
+    Some(cmd)
 }
 
 /// Compte les sorties (`Sortie` seule) infligées par une équipe — filtrage IO :

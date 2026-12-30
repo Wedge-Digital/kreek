@@ -313,6 +313,14 @@ mod tests {
         > {
             Ok(vec![])
         }
+
+        async fn has_later_published_match(
+            &self,
+            _: &str,
+            _: &str,
+        ) -> Result<bool, RepositoryError> {
+            Ok(false)
+        }
     }
 
     struct EquipeSimulee;

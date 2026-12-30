@@ -168,7 +168,8 @@ fn contexte(row: &RankingLineFullRow) -> MatchContext {
     }
 }
 
-fn totaux(ligne: &RankingLine) -> CumulativeTotals {
+/// Publique pour la migration `m009`, qui enchaîne ses lignes de la même façon.
+pub fn totaux(ligne: &RankingLine) -> CumulativeTotals {
     CumulativeTotals {
         matches_played: ligne.matches_played,
         wins: ligne.wins,

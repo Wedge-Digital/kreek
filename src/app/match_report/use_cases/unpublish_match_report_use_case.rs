@@ -54,8 +54,12 @@ pub async fn execute(
 ) -> Result<(), UnpublishMatchReportError> {
     let mr_id = cmd.match_report_id.to_string();
     let published = load_published(repo, &mr_id).await?;
-    let eligibility =
-        eligibility_of(&published, &cmd.match_report_id, team_data, player_data).await;
+    let sources = correction_eligibility_service::EligibilitySources {
+        team_data,
+        player_data,
+        repo,
+    };
+    let eligibility = eligibility_of(&published, &cmd.match_report_id, &sources).await;
 
     let (rtp, event) = published
         .unpublish(cmd.unpublished_by, eligibility)
@@ -85,15 +89,13 @@ async fn persist_and_announce(
 async fn eligibility_of(
     published: &MatchReportPublished,
     match_report_id: &MatchReportId,
-    team_data: &dyn ITeamDataPort,
-    player_data: &dyn IPlayerDataPort,
+    sources: &correction_eligibility_service::EligibilitySources<'_>,
 ) -> CorrectionEligibility {
     correction_eligibility_service::evaluate(
         &published.home_team_id,
         &published.away_team_id,
         match_report_id,
-        team_data,
-        player_data,
+        sources,
     )
     .await
 }
@@ -177,6 +179,7 @@ mod tests {
     struct FakeRepo {
         state: Option<MatchReportState>,
         appended: Mutex<Vec<MatchReportDomainEvent>>,
+        later_match_published: bool,
     }
 
     impl FakeRepo {
@@ -184,6 +187,7 @@ mod tests {
             Self {
                 state,
                 appended: Mutex::new(vec![]),
+                later_match_published: false,
             }
         }
     }
@@ -280,6 +284,14 @@ mod tests {
             _: &str,
         ) -> Result<Vec<MatchActionRow>, RepositoryError> {
             Ok(vec![])
+        }
+
+        async fn has_later_published_match(
+            &self,
+            _: &str,
+            _: &str,
+        ) -> Result<bool, RepositoryError> {
+            Ok(self.later_match_published)
         }
     }
 
@@ -456,6 +468,39 @@ mod tests {
             result,
             Err(UnpublishMatchReportError::NotEligible(
                 CorrectionBlocker::SppAlreadySpent {
+                    side: TeamSide::Home
+                }
+            ))
+        ));
+        assert!(
+            repo.appended.lock().unwrap().is_empty(),
+            "rien ne doit être appendé"
+        );
+    }
+
+    /// Le cas des Crânes Sanglants : une équipe a publié un match depuis. La
+    /// correction est refusée et rien n'est écrit — sinon le classement
+    /// cumulatif compterait deux fois le match retiré.
+    #[tokio::test]
+    async fn a_later_published_match_gives_not_eligible() {
+        let repo = FakeRepo {
+            later_match_published: true,
+            ..FakeRepo::with(Some(published_state()))
+        };
+        let result = execute(
+            command(),
+            &repo,
+            &FakeTeamData {
+                in_improvement: true,
+            },
+            &FakePlayerData { spp_spent: false },
+            &new_bus(),
+        )
+        .await;
+        assert!(matches!(
+            result,
+            Err(UnpublishMatchReportError::NotEligible(
+                CorrectionBlocker::LaterMatchPublished {
                     side: TeamSide::Home
                 }
             ))

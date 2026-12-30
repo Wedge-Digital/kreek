@@ -1,10 +1,12 @@
 //! Garde-fou de correction d'un rapport publié.
 //!
 //! Compose deux consultations inter-BC — phase de jeu des équipes, SPP déjà
-//! dépensés — en un value object du domaine. Ni les handlers ni les use cases
+//! dépensés — et une lecture du BC lui-même — un match plus récent déjà publié
+//! — en un value object du domaine. Ni les handlers ni les use cases
 //! ne manipulent les booléens bruts des ports (cf. CLAUDE.md, « Domain services
 //! pour données inter-BCs »).
 
+use crate::app::match_report::domain::match_report_repository_port::IMatchReportRepository;
 use crate::app::match_report::domain::value_objects::{
     CorrectionBlocker, CorrectionEligibility, TeamSide,
 };
@@ -17,6 +19,15 @@ use crate::app::shared_kernel::bloodbowl::team::TeamId;
 struct SideStatus {
     spp_spent: Result<bool, String>,
     in_improvement: Result<bool, String>,
+    later_match_published: Result<bool, String>,
+}
+
+/// Ce que le service consulte. Regroupé pour qu'`evaluate` garde une signature
+/// lisible, et que chaque appelant fournisse les mêmes trois sources.
+pub struct EligibilitySources<'a> {
+    pub team_data: &'a dyn ITeamDataPort,
+    pub player_data: &'a dyn IPlayerDataPort,
+    pub repo: &'a dyn IMatchReportRepository,
 }
 
 // arch:no-instrument — service : évalue une éligibilité, ne décide de rien et ne mute rien
@@ -24,14 +35,13 @@ pub async fn evaluate(
     home_team_id: &TeamId,
     away_team_id: &TeamId,
     match_report_id: &MatchReportId,
-    team_data: &dyn ITeamDataPort,
-    player_data: &dyn IPlayerDataPort,
+    sources: &EligibilitySources<'_>,
 ) -> CorrectionEligibility {
-    // Les `join!` imbriqués gardent les quatre consultations concurrentes : les
-    // enchaîner doublerait la latence d'une page déjà chargée.
+    // Les `join!` imbriqués gardent les six consultations concurrentes : les
+    // enchaîner multiplierait la latence d'une page déjà chargée.
     let (home, away) = tokio::join!(
-        status_of(home_team_id, match_report_id, team_data, player_data),
-        status_of(away_team_id, match_report_id, team_data, player_data),
+        status_of(home_team_id, match_report_id, sources),
+        status_of(away_team_id, match_report_id, sources),
     );
     verdict_from(home, away)
 }
@@ -39,18 +49,19 @@ pub async fn evaluate(
 async fn status_of(
     team_id: &TeamId,
     match_report_id: &MatchReportId,
-    team_data: &dyn ITeamDataPort,
-    player_data: &dyn IPlayerDataPort,
+    sources: &EligibilitySources<'_>,
 ) -> SideStatus {
     let team = team_id.to_string();
     let mr_id = match_report_id.to_string();
-    let (spp_spent, in_improvement) = tokio::join!(
-        player_data.has_spent_spp_since_match(&team, &mr_id),
-        team_data.is_team_in_player_improvement(&team),
+    let (spp_spent, in_improvement, later_match_published) = tokio::join!(
+        sources.player_data.has_spent_spp_since_match(&team, &mr_id),
+        sources.team_data.is_team_in_player_improvement(&team),
+        sources.repo.has_later_published_match(&team, &mr_id),
     );
     SideStatus {
         spp_spent,
         in_improvement,
+        later_match_published: later_match_published.map_err(|e| e.to_string()),
     }
 }
 
@@ -78,7 +89,13 @@ fn blocker_for_side(side: TeamSide, status: &SideStatus) -> Option<CorrectionBlo
     if matches!(status.in_improvement, Ok(false)) {
         return Some(CorrectionBlocker::PhaseAdvanced { side });
     }
-    if status.spp_spent.is_err() || status.in_improvement.is_err() {
+    if matches!(status.later_match_published, Ok(true)) {
+        return Some(CorrectionBlocker::LaterMatchPublished { side });
+    }
+    if status.spp_spent.is_err()
+        || status.in_improvement.is_err()
+        || status.later_match_published.is_err()
+    {
         return Some(CorrectionBlocker::EligibilityUnknown);
     }
     None
@@ -92,6 +109,7 @@ mod tests {
         SideStatus {
             spp_spent: Ok(false),
             in_improvement: Ok(true),
+            later_match_published: Ok(false),
         }
     }
 
@@ -99,6 +117,7 @@ mod tests {
         SideStatus {
             spp_spent: Ok(true),
             in_improvement: Ok(true),
+            later_match_published: Ok(false),
         }
     }
 
@@ -106,6 +125,7 @@ mod tests {
         SideStatus {
             spp_spent: Ok(false),
             in_improvement: Ok(false),
+            later_match_published: Ok(false),
         }
     }
 
@@ -113,6 +133,7 @@ mod tests {
         SideStatus {
             spp_spent: Err("indisponible".into()),
             in_improvement: Ok(true),
+            later_match_published: Ok(false),
         }
     }
 
@@ -162,6 +183,7 @@ mod tests {
         let les_deux = SideStatus {
             spp_spent: Ok(true),
             in_improvement: Ok(false),
+            later_match_published: Ok(false),
         };
         assert_eq!(
             verdict_from(les_deux, sain()),
@@ -185,6 +207,7 @@ mod tests {
         let certain_et_indetermine = SideStatus {
             spp_spent: Ok(true),
             in_improvement: Err("indisponible".into()),
+            later_match_published: Ok(false),
         };
         assert_eq!(
             verdict_from(certain_et_indetermine, sain()),
@@ -198,6 +221,48 @@ mod tests {
     fn une_erreur_cote_away_bloque_aussi() {
         assert_eq!(
             verdict_from(sain(), port_en_erreur()),
+            CorrectionEligibility::Blocked(CorrectionBlocker::EligibilityUnknown)
+        );
+    }
+
+    fn later_match() -> SideStatus {
+        SideStatus {
+            later_match_published: Ok(true),
+            ..sain()
+        }
+    }
+
+    /// Le classement cumulatif ne sait retirer que le dernier match d'une
+    /// équipe : un match publié depuis interdit la correction.
+    #[test]
+    fn a_later_published_match_blocks_the_away_side() {
+        assert_eq!(
+            verdict_from(sain(), later_match()),
+            CorrectionEligibility::Blocked(CorrectionBlocker::LaterMatchPublished {
+                side: TeamSide::Away
+            })
+        );
+    }
+
+    #[test]
+    fn a_later_published_match_blocks_the_home_side() {
+        assert_eq!(
+            verdict_from(later_match(), sain()),
+            CorrectionEligibility::Blocked(CorrectionBlocker::LaterMatchPublished {
+                side: TeamSide::Home
+            })
+        );
+    }
+
+    /// Le dépôt qui ne répond pas bloque, comme les ports : on échoue fermé.
+    #[test]
+    fn a_failing_repository_blocks() {
+        let failing_repository = SideStatus {
+            later_match_published: Err("indisponible".into()),
+            ..sain()
+        };
+        assert_eq!(
+            verdict_from(failing_repository, sain()),
             CorrectionEligibility::Blocked(CorrectionBlocker::EligibilityUnknown)
         );
     }

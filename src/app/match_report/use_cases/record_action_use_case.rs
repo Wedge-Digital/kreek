@@ -489,6 +489,14 @@ mod tests {
         ) -> Result<Vec<MatchActionRow>, RepositoryError> {
             panic!("le dépôt ne doit pas être sollicité")
         }
+
+        async fn has_later_published_match(
+            &self,
+            _: &str,
+            _: &str,
+        ) -> Result<bool, RepositoryError> {
+            panic!("le dépôt ne doit pas être sollicité")
+        }
     }
 
     struct JoueurAbsent;

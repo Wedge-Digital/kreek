@@ -64,7 +64,9 @@ pub async fn execute(
         .map_err(|e| RecordMatchRankingError::Repository(e.to_string()))
 }
 
-fn record_home(
+/// Publique pour la migration `m009`, qui reconstruit la ligne d'une seule
+/// équipe à partir de la même commande que le listener.
+pub fn record_home(
     cmd: &RecordMatchRankingCommand,
     previous: Option<CumulativeTotals>,
     rules: &RankingRules,
@@ -82,7 +84,8 @@ fn record_home(
     RankingLine::record_match(previous, ctx, stats, rules)
 }
 
-fn record_away(
+/// Publique pour la même raison que [`record_home`].
+pub fn record_away(
     cmd: &RecordMatchRankingCommand,
     previous: Option<CumulativeTotals>,
     rules: &RankingRules,

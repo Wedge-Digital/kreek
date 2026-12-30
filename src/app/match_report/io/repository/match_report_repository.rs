@@ -481,6 +481,20 @@ impl IMatchReportRepository for MatchReportRepository {
         Ok(row)
     }
 
+    async fn has_later_published_match(
+        &self,
+        team_id: &str,
+        match_report_id: &str,
+    ) -> Result<bool, RepositoryError> {
+        let (exists,): (bool,) = sqlx::query_as(include_str!("sql/has_later_published_match.sql"))
+            .bind(team_id)
+            .bind(match_report_id)
+            .fetch_one(&self.pool)
+            .await
+            .map_err(RepositoryError::Database)?;
+        Ok(exists)
+    }
+
     async fn find_by_id(
         &self,
         match_report_id: &str,

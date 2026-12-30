@@ -116,6 +116,10 @@ impl IMatchReportRepository for ConflictingRepository {
     async fn find_actions_by_match(&self, _: &str) -> Result<Vec<MatchActionRow>, RepositoryError> {
         Ok(vec![])
     }
+
+    async fn has_later_published_match(&self, _: &str, _: &str) -> Result<bool, RepositoryError> {
+        Ok(false)
+    }
 }
 
 /// Rend l'état confié au premier `find_by_id`, accepte tout append et garde les
@@ -213,6 +217,10 @@ impl IMatchReportRepository for RecordingRepository {
     }
     async fn find_actions_by_match(&self, _: &str) -> Result<Vec<MatchActionRow>, RepositoryError> {
         Ok(vec![])
+    }
+
+    async fn has_later_published_match(&self, _: &str, _: &str) -> Result<bool, RepositoryError> {
+        Ok(false)
     }
 }
 
@@ -346,6 +354,10 @@ impl IMatchReportRepository for ScriptedRepository {
     async fn find_actions_by_match(&self, _: &str) -> Result<Vec<MatchActionRow>, RepositoryError> {
         Ok(vec![])
     }
+
+    async fn has_later_published_match(&self, _: &str, _: &str) -> Result<bool, RepositoryError> {
+        Ok(false)
+    }
 }
 
 /// La portée d'un rapport telle que la projection la rend — espace, puis
@@ -447,6 +459,10 @@ impl IMatchReportRepository for ScopedRepository {
     async fn find_actions_by_match(&self, _: &str) -> Result<Vec<MatchActionRow>, RepositoryError> {
         Ok(vec![])
     }
+
+    async fn has_later_published_match(&self, _: &str, _: &str) -> Result<bool, RepositoryError> {
+        Ok(false)
+    }
 }
 
 /// L'état de saisie d'appariements tel que la projection le rend (carte 676).
@@ -524,6 +540,10 @@ impl IMatchReportRepository for PairingEntryRepository {
         panic!("seul l'état de saisie par appariement est lu")
     }
     async fn find_actions_by_match(&self, _: &str) -> Result<Vec<MatchActionRow>, RepositoryError> {
+        panic!("seul l'état de saisie par appariement est lu")
+    }
+
+    async fn has_later_published_match(&self, _: &str, _: &str) -> Result<bool, RepositoryError> {
         panic!("seul l'état de saisie par appariement est lu")
     }
 }

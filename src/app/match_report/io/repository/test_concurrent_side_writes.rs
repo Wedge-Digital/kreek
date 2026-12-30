@@ -132,6 +132,16 @@ impl IMatchReportRepository for InterleavingRepository {
     ) -> Result<Vec<MatchActionRow>, RepositoryError> {
         self.inner.find_actions_by_match(id).await
     }
+
+    async fn has_later_published_match(
+        &self,
+        team_id: &str,
+        match_report_id: &str,
+    ) -> Result<bool, RepositoryError> {
+        self.inner
+            .has_later_published_match(team_id, match_report_id)
+            .await
+    }
 }
 
 struct NoKeywords;
