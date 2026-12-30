@@ -66,6 +66,7 @@ pub mod m006_blessures_persistantes;
 pub mod m007_solde_spp;
 pub mod m008_recompute_team_values;
 pub mod m009_broken_ranking_chains;
+pub mod m010_night_goblins;
 
 /// Le registre, dans son ordre d'exécution.
 ///
@@ -90,6 +91,9 @@ fn registre() -> Vec<Box<dyn DataMigration>> {
         // une correction faite après un match plus récent. Indépendante des
         // précédentes, qui ne touchent pas au classement.
         Box::new(m009_broken_ranking_chains::RebuildBrokenRankingChains),
+        // Carte 691 : ouvre les Gobelins de la Nuit aux saisons réglées avant
+        // leur arrivée au corpus. Indépendante des précédentes.
+        Box::new(m010_night_goblins::OpenNightGoblins),
     ]
 }
 
